@@ -1,0 +1,1541 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>نظام متابعة الإقامات | Residency Tracker</title>
+<style>
+:root{
+  --navy:#0b3b5a; --navy-2:#0e4d73; --teal:#0f766e; --teal-2:#14b8a6;
+  --bg:#f3f6f8; --card:#ffffff; --line:#dce4ea; --text:#172b3a; --muted:#65798a;
+  --red:#dc2626; --red-bg:#fee2e2; --orange:#ea580c; --orange-bg:#ffedd5;
+  --gray:#6b7280; --gray-bg:#e5e7eb; --green:#15803d; --green-bg:#dcfce7;
+  --shadow:0 10px 30px rgba(15,59,90,.08); --radius:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+button,input,select,textarea{font-family:inherit}
+button{cursor:pointer;border:0}
+a{color:var(--teal)}
+.hidden{display:none!important}
+.muted{color:var(--muted)}
+.small{font-size:12px}
+
+/* Login */
+.auth-wrap{min-height:100vh;display:grid;grid-template-columns:1.1fr .9fr;background:linear-gradient(135deg,#082f49,#0b3b5a 55%,#0f766e)}
+.auth-visual{display:flex;flex-direction:column;justify-content:center;padding:8vw;color:#fff;position:relative;overflow:hidden}
+.auth-visual:before{content:"";position:absolute;width:420px;height:420px;border-radius:50%;background:rgba(20,184,166,.18);filter:blur(4px);top:-120px;left:-100px}
+.auth-visual:after{content:"";position:absolute;width:300px;height:300px;border-radius:50%;border:2px solid rgba(255,255,255,.12);bottom:-80px;right:-80px}
+.auth-visual h1{font-size:42px;line-height:1.25;margin-bottom:16px;position:relative;z-index:1}
+.auth-visual p{font-size:16px;color:#c7dbe7;line-height:1.9;max-width:520px;position:relative;z-index:1}
+.auth-badges{display:flex;gap:10px;flex-wrap:wrap;margin-top:30px;position:relative;z-index:1}
+.auth-badges span{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);padding:9px 14px;border-radius:999px;font-size:13px}
+.auth-panel{background:#fff;display:flex;align-items:center;justify-content:center;padding:30px}
+.auth-box{width:100%;max-width:420px}
+.auth-logo{width:64px;height:64px;border-radius:18px;background:linear-gradient(135deg,var(--teal),var(--navy));display:flex;align-items:center;justify-content:center;color:#fff;font-size:28px;font-weight:800;margin-bottom:22px;overflow:hidden}
+.auth-logo img{width:100%;height:100%;object-fit:contain;background:#fff}
+.auth-box h2{font-size:26px;margin-bottom:8px}
+.auth-box .sub{color:var(--muted);font-size:14px;margin-bottom:26px;line-height:1.7}
+.field{margin-bottom:15px}
+.field label{display:block;font-size:13px;font-weight:600;margin-bottom:7px;color:#3b5263}
+.field input,.field select,.field textarea{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:11px;background:#fbfdff;font-size:14px;outline:none;transition:.2s}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(15,118,110,.1);background:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 18px;border-radius:11px;font-size:14px;font-weight:700;transition:.2s;white-space:nowrap}
+.btn-primary{background:linear-gradient(135deg,var(--teal),#0d9488);color:#fff;box-shadow:0 6px 16px rgba(15,118,110,.22)}
+.btn-primary:hover{transform:translateY(-1px);filter:brightness(1.04)}
+.btn-navy{background:var(--navy);color:#fff}
+.btn-light{background:#edf3f7;color:var(--navy)}
+.btn-danger{background:var(--red);color:#fff}
+.btn-outline{background:#fff;color:var(--navy);border:1px solid var(--line)}
+.btn-sm{padding:7px 11px;font-size:12px;border-radius:8px}
+.btn-block{width:100%;padding:13px}
+.auth-switch{text-align:center;margin-top:20px;font-size:13px;color:var(--muted)}
+.auth-switch button{background:none;color:var(--teal);font-weight:700;font-size:13px}
+.demo-hint{margin-top:18px;padding:12px 14px;border-radius:11px;background:#f0fdfa;border:1px solid #99f6e4;color:#115e59;font-size:12px;line-height:1.8}
+.error{background:var(--red-bg);color:#991b1b;padding:10px 12px;border-radius:9px;font-size:13px;margin-bottom:12px}
+.success{background:var(--green-bg);color:#166534;padding:10px 12px;border-radius:9px;font-size:13px;margin-bottom:12px}
+
+/* App shell */
+.topbar{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:50}
+.topbar-inner{max-width:1440px;margin:auto;padding:0 24px;height:72px;display:flex;align-items:center;gap:18px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand-logo{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,var(--teal),var(--navy));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:19px;overflow:hidden;flex:0 0 auto}
+.brand-logo img{width:100%;height:100%;object-fit:contain;background:#fff}
+.brand-text strong{display:block;font-size:16px;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand-text span{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+.top-actions{margin-inline-start:auto;display:flex;align-items:center;gap:10px}
+.icon-btn{width:40px;height:40px;border-radius:10px;background:#f1f5f9;color:var(--navy);display:flex;align-items:center;justify-content:center;font-size:16px}
+.icon-btn:hover{background:#e2e8f0}
+.user-chip{display:flex;align-items:center;gap:9px;background:#f8fafc;border:1px solid var(--line);border-radius:999px;padding:5px 12px 5px 6px}
+.user-avatar{width:30px;height:30px;border-radius:50%;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px}
+.user-chip b{font-size:12px;display:block}
+.user-chip small{font-size:10px;color:var(--muted)}
+.page{max-width:1440px;margin:auto;padding:24px}
+.nav-tabs{display:flex;gap:6px;background:#e8eef3;padding:5px;border-radius:13px;width:max-content;max-width:100%;overflow:auto;margin-bottom:24px}
+.nav-tab{padding:10px 18px;border-radius:9px;background:transparent;color:#4b6475;font-size:13px;font-weight:700;white-space:nowrap;position:relative}
+.nav-tab.active{background:#fff;color:var(--navy);box-shadow:0 3px 10px rgba(15,59,90,.08)}
+.badge-dot{position:absolute;top:7px;right:7px;background:var(--red);color:#fff;font-size:9px;min-width:15px;height:15px;border-radius:99px;display:flex;align-items:center;justify-content:center;padding:0 3px}
+
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
+.stat-card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:18px;display:flex;align-items:center;gap:14px;box-shadow:var(--shadow)}
+.stat-icon{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex:0 0 auto}
+.stat-card b{display:block;font-size:26px;line-height:1}
+.stat-card span{font-size:12px;color:var(--muted);display:block;margin-top:6px}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.card-head{padding:18px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.card-head h3{font-size:17px;color:var(--navy)}
+.card-head p{font-size:12px;color:var(--muted);margin-top:4px}
+.card-body{padding:20px}
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+.toolbar input,.toolbar select{padding:10px 13px;border:1px solid var(--line);border-radius:10px;background:#fbfdff;font-size:13px;outline:none}
+.toolbar input{min-width:240px;flex:1;max-width:360px}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px}
+table{width:100%;border-collapse:collapse;min-width:900px}
+th{background:#f5f8fa;color:#526a7b;font-size:11px;text-transform:uppercase;letter-spacing:.4px;padding:12px 13px;text-align:start;font-weight:700;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:13px;border-bottom:1px solid #edf1f4;font-size:13px;vertical-align:middle}
+tr:last-child td{border-bottom:0}
+tbody tr:hover{background:#fafcfd}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap}
+.pill.red{background:var(--red-bg);color:#991b1b}
+.pill.orange{background:var(--orange-bg);color:#9a3412}
+.pill.gray{background:var(--gray-bg);color:#374151}
+.pill.green{background:var(--green-bg);color:#166534}
+.row-expired td{background:#f8f9fa!important;color:#6b7280}
+.row-red td{background:#fff7f7!important}
+.row-orange td{background:#fffaf3!important}
+.action-group{display:flex;gap:5px}
+.mini{width:30px;height:30px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;font-size:13px}
+.mini.edit{background:#e0f2fe;color:#0369a1}
+.mini.del{background:var(--red-bg);color:#b91c1c}
+.mini.img{background:#ecfdf5;color:#047857}
+.empty{padding:50px 20px;text-align:center;color:var(--muted)}
+.empty .big{font-size:42px;margin-bottom:12px;opacity:.5}
+.empty p{font-size:14px}
+
+/* Archive */
+.archive-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.archive-card{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff;transition:.2s}
+.archive-card:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.archive-img{height:150px;background:#eef3f6;display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;position:relative}
+.archive-img img{width:100%;height:100%;object-fit:cover}
+.archive-img .noimg{font-size:32px;color:#9fb1be}
+.archive-info{padding:13px}
+.archive-info b{font-size:14px;display:block;margin-bottom:2px}
+.archive-info span{font-size:11px;color:var(--muted);display:block}
+.archive-actions{display:flex;gap:5px;margin-top:10px;flex-wrap:wrap}
+.tag{font-size:10px;padding:4px 7px;border-radius:6px;background:#f1f5f9;color:#475569;font-weight:700}
+
+/* Settings */
+.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.settings-block{padding:4px 0}
+.settings-block h4{font-size:14px;color:var(--navy);margin-bottom:14px;padding-bottom:9px;border-bottom:1px solid var(--line)}
+.logo-preview{width:90px;height:90px;border:1px dashed #b8c7d1;border-radius:14px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#fafcfd;color:#98aab7;font-size:12px;margin-bottom:10px}
+.logo-preview img{width:100%;height:100%;object-fit:contain;background:#fff}
+.user-item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #edf1f4}
+.user-item:last-child{border-bottom:0}
+.user-item .info{flex:1;min-width:0}
+.user-item b{font-size:13px;display:block}
+.user-item small{font-size:11px;color:var(--muted)}
+.role-tag{font-size:10px;background:#e0f2fe;color:#075985;padding:3px 7px;border-radius:5px;font-weight:700}
+.role-tag.admin{background:#fef3c7;color:#92400e}
+
+/* Modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(7,30,46,.55);z-index:100;display:flex;align-items:flex-start;justify-content:center;padding:24px;overflow:auto;backdrop-filter:blur(3px)}
+.modal{background:#fff;border-radius:18px;width:100%;max-width:680px;box-shadow:0 25px 60px rgba(0,0,0,.25);animation:pop .18s ease-out;margin:auto}
+@keyframes pop{from{transform:translateY(12px);opacity:0}to{transform:translateY(0);opacity:1}}
+.modal-head{padding:18px 22px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}
+.modal-head h3{font-size:17px;color:var(--navy)}
+.modal-body{padding:22px;max-height:72vh;overflow:auto}
+.modal-foot{padding:16px 22px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:10px;background:#fbfcfd;border-radius:0 0 18px 18px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-grid .full{grid-column:1/-1}
+.upload-zone{border:1.5px dashed #b8c7d1;border-radius:12px;padding:20px;text-align:center;background:#fafcfd;cursor:pointer;transition:.2s}
+.upload-zone:hover{border-color:var(--teal);background:#f0fdfa}
+.upload-zone input{display:none}
+.upload-zone .up-icon{font-size:26px;margin-bottom:5px}
+.upload-zone p{font-size:12px;color:var(--muted)}
+.image-preview{margin-top:10px;position:relative;display:inline-block}
+.image-preview img{max-width:100%;max-height:180px;border-radius:10px;border:1px solid var(--line)}
+.image-preview button{position:absolute;top:-8px;right:-8px;width:26px;height:26px;border-radius:50%;background:var(--red);color:#fff;font-size:12px}
+.lightbox{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:200;display:flex;align-items:center;justify-content:center;padding:30px;cursor:zoom-out}
+.lightbox img{max-width:95vw;max-height:90vh;border-radius:10px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+
+/* Toast */
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:#0b3b5a;color:#fff;padding:12px 20px;border-radius:11px;font-size:13px;z-index:300;opacity:0;pointer-events:none;transition:.25s;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+footer.app-footer{text-align:center;padding:24px;color:#8295a3;font-size:11px;line-height:1.8}
+
+/* English */
+html[dir=ltr] .nav-tab{text-align:left}
+html[dir=ltr] .brand-text strong{text-align:left}
+html[dir=ltr] table{text-align:left}
+
+@media(max-width:1000px){
+  .auth-wrap{grid-template-columns:1fr}
+  .auth-visual{display:none}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .settings-grid{grid-template-columns:1fr}
+}
+@media(max-width:640px){
+  .topbar-inner{padding:0 14px;height:64px}
+  .brand-text span{display:none}
+  .user-chip .who{display:none}
+  .page{padding:14px}
+  .stats{gap:10px}
+  .stat-card{padding:13px;gap:10px}
+  .stat-card b{font-size:21px}
+  .stat-icon{width:38px;height:38px;font-size:17px}
+  .form-grid{grid-template-columns:1fr}
+  .toolbar input{min-width:100%;max-width:100%}
+  .card-head,.card-body{padding:14px}
+  .auth-panel{padding:20px}
+}
+.mini.wa{background:#dcfce7;color:#15803d}
+.archive-history-badge{position:absolute;top:8px;inset-inline-start:8px;background:rgba(11,59,90,.85);color:#fff;padding:4px 8px;border-radius:7px;font-size:10px;font-weight:700}
+.ocr-box{background:#f0f9ff;border:1px solid #bae6fd;border-radius:10px;padding:11px;margin-top:10px;font-size:11px;line-height:1.8;color:#075985;white-space:pre-wrap;max-height:140px;overflow:auto}
+.spinner{display:inline-block;width:13px;height:13px;border:2px solid #cbd5e1;border-top-color:var(--teal);border-radius:50%;animation:spin .8s linear infinite;vertical-align:middle}
+@keyframes spin{to{transform:rotate(360deg)}}
+.notif-card{display:flex;gap:14px;align-items:center;padding:14px;border:1px solid var(--line);border-radius:13px;margin-bottom:10px;background:#fff;flex-wrap:wrap}
+.notif-card.due-red{border-inline-start:4px solid var(--red)}
+.notif-card.due-orange{border-inline-start:4px solid var(--orange)}
+.notif-card.due-gray{border-inline-start:4px solid var(--gray)}
+.notif-avatar{width:44px;height:44px;border-radius:12px;background:#e0f2fe;color:#0369a1;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;flex:0 0 auto}
+.notif-main{flex:1;min-width:220px}
+.notif-main b{font-size:14px;display:block}
+.notif-main span{font-size:11px;color:var(--muted);display:block;margin-top:3px;line-height:1.7}
+.notif-actions{display:flex;gap:6px;flex-wrap:wrap}
+.notif-note{padding:13px 15px;border-radius:11px;background:#f0fdfa;border:1px solid #99f6e4;color:#115e59;font-size:12px;line-height:1.9;margin-bottom:16px}
+.wa-settings-box{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:14px;margin-bottom:14px}
+.switch-row{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:600;color:#3b5263;margin-bottom:12px}
+.switch-row input{width:18px;height:18px;accent-color:var(--teal)}
+@media print{
+  .topbar,.nav-tabs,.toolbar,.action-group,.app-footer,.no-print{display:none!important}
+  body{background:#fff}
+  .card{box-shadow:none;border:0}
+  .page{padding:0}
+}
+</style>
+</head>
+<body>
+
+<div id="authView" class="auth-wrap">
+  <div class="auth-visual">
+    <h1 id="authHeroTitle">إدارة إقامات منظمة وآمنة</h1>
+    <p id="authHeroText">نظام متكامل لمتابعة صلاحية إقامات الموظفين، مع تنبيهات مبكرة، أرشيف للصور، تقارير قابلة للطباعة والتصدير، وصلاحيات دخول آمنة.</p>
+    <div class="auth-badges">
+      <span>تنبيه ٩٠ / ٦٠ يوم</span>
+      <span>أرشيف الصور</span>
+      <span>تقارير وطباعة</span>
+      <span>عربي / English</span>
+    </div>
+  </div>
+  <div class="auth-panel">
+    <div class="auth-box">
+      <div class="auth-logo" id="authLogo">إ</div>
+      <h2 id="authTitle">تسجيل الدخول</h2>
+      <p class="sub" id="authSub">أدخل بياناتك للوصول إلى نظام متابعة الإقامات.</p>
+      <div id="authMsg"></div>
+
+      <form id="loginForm" onsubmit="return doLogin(event)">
+        <div class="field">
+          <label id="lblUser">اسم المستخدم</label>
+          <input id="loginUser" autocomplete="username" required placeholder="username">
+        </div>
+        <div class="field">
+          <label id="lblPass">كلمة المرور</label>
+          <input id="loginPass" type="password" autocomplete="current-password" required placeholder="••••••••">
+        </div>
+        <button class="btn btn-primary btn-block" type="submit" id="btnLogin">دخول</button>
+      </form>
+
+      <form id="signupForm" class="hidden" onsubmit="return doSignup(event)">
+        <div class="field">
+          <label id="lblFullName">الاسم الكامل</label>
+          <input id="suName" required placeholder="الاسم">
+        </div>
+        <div class="field">
+          <label id="lblUser2">اسم المستخدم</label>
+          <input id="suUser" required placeholder="username">
+        </div>
+        <div class="field">
+          <label id="lblPass2">كلمة المرور</label>
+          <input id="suPass" type="password" required minlength="6" placeholder="6 أحرف على الأقل">
+        </div>
+        <div class="field">
+          <label id="lblPass3">تأكيد كلمة المرور</label>
+          <input id="suPass2" type="password" required minlength="6">
+        </div>
+        <button class="btn btn-primary btn-block" type="submit" id="btnSignup">إنشاء حساب</button>
+      </form>
+
+      <div class="auth-switch">
+        <span id="switchText">ليس لديك حساب؟</span>
+        <button type="button" id="switchBtn" onclick="toggleAuth()">إنشاء مستخدم جديد</button>
+      </div>
+      <div class="demo-hint" id="demoHint">
+        <b>ابدأ الآن:</b> أنشئ حسابك الأول باسم مستخدم وكلمة مرور.<br>
+        <span class="small">لا يوجد حساب إداري مسبق. جميع المستخدمين يدخلون بحساباتهم الخاصة.</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="appView" class="hidden">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-logo" id="topLogo">إ</div>
+        <div class="brand-text">
+          <strong id="orgTitle">نظام متابعة الإقامات</strong>
+          <span id="orgSub">Residency Expiry Tracker</span>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn" onclick="toggleLang()" title="AR / EN" id="langBtn">EN</button>
+        <div class="user-chip">
+          <div class="user-avatar" id="userAvatar">م</div>
+          <div class="who">
+            <b id="userName">مدير</b>
+            <small id="userRole">المدير الرئيسي</small>
+          </div>
+        </div>
+        <button class="icon-btn" onclick="logout()" title="خروج" id="logoutBtn">⏻</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page">
+    <nav class="nav-tabs" id="navTabs">
+      <button class="nav-tab active" data-tab="records" onclick="showTab('records')" id="tabRecords">سجل صلاحية الإقامات</button>
+      <button class="nav-tab" data-tab="archive" onclick="showTab('archive')" id="tabArchive">الأرشيف</button>
+      <button class="nav-tab" data-tab="reports" onclick="showTab('reports')" id="tabReports">التقارير</button>
+      <button class="nav-tab" data-tab="notifications" onclick="showTab('notifications')" id="tabNotif">إشعارات واتساب <span id="waBadge" class="badge-dot hidden">0</span></button>
+      <button class="nav-tab" data-tab="settings" onclick="showTab('settings')" id="tabSettings">الإعدادات <span id="pendingBadge" class="badge-dot hidden">0</span></button>
+    </nav>
+
+    <section id="tab-records">
+      <div class="stats">
+        <div class="stat-card">
+          <div class="stat-icon" style="background:#e0f2fe;color:#0369a1">▤</div>
+          <div><b id="stTotal">0</b><span id="stTotalLbl">إجمالي الإقامات</span></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:var(--orange-bg);color:var(--orange)">!</div>
+          <div><b id="st90">0</b><span id="st90Lbl">تنتهي خلال ٩٠ يوم</span></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:var(--red-bg);color:var(--red)">⚠</div>
+          <div><b id="st60">0</b><span id="st60Lbl">تنتهي خلال ٦٠ يوم</span></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:var(--gray-bg);color:var(--gray)">✕</div>
+          <div><b id="stExp">0</b><span id="stExpLbl">منتهية</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3 id="recordsTitle">سجل صلاحية الإقامات</h3>
+            <p id="recordsSub">متابعة تواريخ الانتهاء والأيام المتبقية لكل موظف.</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-outline btn-sm" onclick="exportCSV()" id="btnExportTop">⬇ تصدير CSV</button>
+            <button class="btn btn-primary" onclick="openRecordModal()" id="btnAdd">+ إضافة إقامة</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="toolbar">
+            <input id="searchInput" oninput="renderRecords()" placeholder="بحث بالاسم أو الرقم الوظيفي أو رقم الإقامة...">
+            <select id="filterSelect" onchange="renderRecords()">
+              <option value="all">كل الحالات</option>
+              <option value="red">أقل من ٦٠ يوم</option>
+              <option value="orange">٦٠ – ٩٠ يوم</option>
+              <option value="green">أكثر من ٩٠ يوم</option>
+              <option value="gray">منتهية</option>
+            </select>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th id="thEmpId">الرقم الوظيفي</th>
+                  <th id="thName">اسم الموظف</th>
+                  <th id="thSponsor">اسم الكفيل</th>
+                  <th id="thResNo">رقم الإقامة</th>
+                  <th id="thExpiry">تاريخ الانتهاء</th>
+                  <th id="thDays">الأيام المتبقية</th>
+                  <th id="thStatus">الحالة</th>
+                  <th id="thActions">إجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="recordsBody"></tbody>
+            </table>
+          </div>
+          <div id="recordsEmpty" class="empty hidden">
+            <div class="big">▤</div>
+            <p id="emptyRecordsText">لا توجد سجلات بعد. اضغط «إضافة إقامة» للبدء.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-archive" class="hidden">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3 id="archiveTitle">أرشيف صور الإقامات</h3>
+            <p id="archiveSub">جميع صور الإقامات المرفوعة، مع إمكانية التعديل والتجديد والحذف.</p>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="openArchiveUpload()" id="btnArchiveUpload">📷 رفع صورة إقامة</button>
+        </div>
+        <div class="card-body">
+          <div id="archiveGrid" class="archive-grid"></div>
+          <div id="archiveEmpty" class="empty hidden">
+            <div class="big">🖼</div>
+            <p id="archiveEmptyText">لا توجد صور في الأرشيف. أضف صورة عند إنشاء أو تعديل سجل الإقامة.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-reports" class="hidden">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3 id="reportsTitle">التقارير</h3>
+            <p id="reportsSub">تقرير تفصيلي بحالات الإقامات، جاهز للطباعة والتصدير.</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <select id="reportFilter" onchange="renderReport()" style="padding:9px 12px;border:1px solid var(--line);border-radius:9px;font-size:13px">
+              <option value="all">كل السجلات</option>
+              <option value="90">تنتهي خلال ٩٠ يوم</option>
+              <option value="60">تنتهي خلال ٦٠ يوم</option>
+              <option value="expired">المنتهية</option>
+            </select>
+            <button class="btn btn-outline btn-sm" onclick="exportCSV()" id="btnExportReport">⬇ تصدير CSV</button>
+            <button class="btn btn-navy btn-sm" onclick="printReport()" id="btnPrint">🖨 طباعة</button>
+          </div>
+        </div>
+        <div class="card-body" id="reportArea">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;gap:10px;flex-wrap:wrap">
+            <div>
+              <h2 style="font-size:20px;color:var(--navy)" id="repHeading">تقرير متابعة الإقامات</h2>
+              <p class="muted small" id="repDate"></p>
+            </div>
+            <div style="text-align:center" id="repLogoWrap"></div>
+          </div>
+          <div class="stats" style="margin-bottom:18px">
+            <div class="stat-card" style="box-shadow:none"><div><b id="repTotal">0</b><span>الإجمالي</span></div></div>
+            <div class="stat-card" style="box-shadow:none"><div><b id="rep90">0</b><span>خلال ٩٠ يوم</span></div></div>
+            <div class="stat-card" style="box-shadow:none"><div><b id="rep60">0</b><span>خلال ٦٠ يوم</span></div></div>
+            <div class="stat-card" style="box-shadow:none"><div><b id="repExp">0</b><span>منتهية</span></div></div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr>
+                <th>#</th><th>الرقم الوظيفي</th><th>اسم الموظف</th><th>الكفيل</th><th>رقم الإقامة</th><th>تاريخ الانتهاء</th><th>المتبقي</th><th>الحالة</th>
+              </tr></thead>
+              <tbody id="reportBody"></tbody>
+            </table>
+          </div>
+          <p class="small muted" style="margin-top:14px" id="repFooter">جميع الحقوق الفكرية محفوظة © بشير شراح ٢٠٢٦م</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-notifications" class="hidden">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3 id="notifTitle">إشعارات واتساب</h3>
+            <p id="notifSub">تنبيهات تلقائية للموظفين قبل انتهاء الإقامة عبر واتساب.</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-outline btn-sm" onclick="renderNotifications()" id="btnRefreshNotif">↻ تحديث</button>
+            <button class="btn btn-primary btn-sm" onclick="sendAllWa()" id="btnSendAllWa">إرسال التنبيهات المستحقة</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="notif-note" id="notifNote">
+            يتم فحص السجلات تلقائياً عند فتح البرنامج. الإرسال المباشر يفتح محادثة واتساب للموظف برسالة جاهزة. لتفعيل الإرسال التلقائي الكامل دون تدخل، أضف بيانات WhatsApp Cloud API في الإعدادات.
+          </div>
+          <div id="notifList"></div>
+          <div id="notifEmpty" class="empty hidden">
+            <div class="big">✓</div>
+            <p id="notifEmptyText">لا توجد تنبيهات مستحقة حالياً.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-settings" class="hidden">
+      <div class="settings-grid">
+        <div class="card">
+          <div class="card-head"><div><h3 id="setGeneral">الإعدادات العامة</h3><p id="setGeneralSub">اسم المنشأة، الشعار، واللغة.</p></div></div>
+          <div class="card-body">
+            <div class="settings-block">
+              <h4 id="setOrg">بيانات المنشأة</h4>
+              <div class="field">
+                <label id="lblOrgName">اسم المنشأة</label>
+                <input id="setOrgName" placeholder="اسم المؤسسة أو المنشأة">
+              </div>
+              <div class="field">
+                <label id="lblLogo">شعار المؤسسة</label>
+                <div class="logo-preview" id="logoPreview">لا يوجد شعار</div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap">
+                  <label class="btn btn-outline btn-sm" style="cursor:pointer">
+                    <span id="lblUploadLogo">رفع شعار</span>
+                    <input type="file" id="logoInput" accept="image/*" onchange="handleLogo(event)" style="display:none">
+                  </label>
+                  <button class="btn btn-light btn-sm" onclick="removeLogo()" id="btnRemoveLogo">إزالة الشعار</button>
+                </div>
+              </div>
+              <div class="field">
+                <label id="lblSponsors">قائمة الكفلاء (كل اسم في سطر)</label>
+                <textarea id="setSponsors" rows="4"></textarea>
+              </div>
+              <div class="field">
+                <label id="lblLanguage">لغة البرنامج</label>
+                <select id="setLang" onchange="changeLang(this.value)">
+                  <option value="ar">العربية</option>
+                  <option value="en">English</option>
+                </select>
+              </div>
+              <button class="btn btn-primary" onclick="saveGeneral()" id="btnSaveGeneral">حفظ الإعدادات</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><div><h3 id="setUsers">إدارة المستخدمين</h3><p id="setUsersSub">الموافقة على الحسابات الجديدة وإدارة الصلاحيات.</p></div><button class="btn btn-primary btn-sm" onclick="openAddUserModal()" id="btnAddUser">+ إضافة مستخدم</button></div>
+          <div class="card-body">
+            <div class="settings-block" id="pendingBlock">
+              <h4 id="pendingTitle">طلبات بانتظار الموافقة</h4>
+              <div id="pendingList"></div>
+            </div>
+            <div class="settings-block">
+              <h4 id="approvedTitle">المستخدمون المعتمدون</h4>
+              <div id="usersList"></div>
+            </div>
+            <div class="settings-block">
+              <h4 id="changePassTitle">تغيير كلمة المرور</h4>
+              <div class="field">
+                <label id="lblCurrentPass">كلمة المرور الحالية</label>
+                <input type="password" id="curPass">
+              </div>
+              <div class="field">
+                <label id="lblNewPass">كلمة المرور الجديدة</label>
+                <input type="password" id="newPass" minlength="6">
+              </div>
+              <button class="btn btn-navy btn-sm" onclick="changePassword()" id="btnChangePass">تغيير كلمة المرور</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="grid-column:1/-1">
+          <div class="card-head"><div><h3 id="setWhatsApp">إعدادات إشعارات واتساب</h3><p id="setWhatsAppSub">تحديد أيام التنبيه، نص الرسالة، وربط WhatsApp Cloud API للإرسال التلقائي.</p></div></div>
+          <div class="card-body">
+            <div class="wa-settings-box">
+              <label class="switch-row"><input type="checkbox" id="waEnabled"> <span id="lblWaEnabled">تفعيل تنبيهات واتساب</span></label>
+              <label class="switch-row"><input type="checkbox" id="waAuto"> <span id="lblWaAuto">إرسال تلقائي عند فتح البرنامج (يتطلب Cloud API)</span></label>
+              <div class="form-grid">
+                <div class="field"><label id="lblWaCountry">مفتاح الدولة</label><input id="waCountry" placeholder="966" value="966"></div>
+                <div class="field"><label id="lblWaDays">أيام التنبيه (مفصولة بفاصلة)</label><input id="waDays" placeholder="90,60,30" value="90,60,30"></div>
+              </div>
+              <div class="field"><label id="lblWaTemplate">نص رسالة واتساب</label><textarea id="waTemplate" rows="5"></textarea></div>
+              <p class="small muted" id="waVarsHint">المتغيرات المتاحة: {name} الاسم، {days} الأيام المتبقية، {date} تاريخ الانتهاء، {resno} رقم الإقامة، {sponsor} الكفيل، {org} اسم المنشأة.</p>
+            </div>
+            <div class="wa-settings-box" style="background:#eff6ff;border-color:#bfdbfe">
+              <label class="switch-row"><input type="checkbox" id="waCloudEnabled"> <span id="lblWaCloud">تفعيل WhatsApp Cloud API</span></label>
+              <div class="form-grid">
+                <div class="field"><label>Phone Number ID</label><input id="waPhoneId" placeholder="1234567890"></div>
+                <div class="field"><label>Template Name (اختياري)</label><input id="waTemplateName" placeholder="residency_reminder"></div>
+                <div class="field"><label>Language Code</label><input id="waLang" placeholder="ar" value="ar"></div>
+                <div class="field"><label>Access Token</label><input id="waToken" type="password" placeholder="EAAG..."></div>
+              </div>
+              <p class="small muted" id="waCloudHint">للإرسال التلقائي 24/7 يجب ربط الخادم بجدولة يومية. داخل هذا البرنامج يتم الإرسال التلقائي عند فتحه فقط. يُخزَّن التوكن محلياً في المتصفح.</p>
+            </div>
+            <button class="btn btn-primary" onclick="saveWhatsApp()" id="btnSaveWa">حفظ إعدادات واتساب</button>
+          </div>
+        </div>
+
+        <div class="card" style="grid-column:1/-1">
+          <div class="card-head"><div><h3 id="setData">النسخ الاحتياطي والبيانات</h3><p id="setDataSub">احتفظ بنسخة من بياناتك أو استعدها.</p></div></div>
+          <div class="card-body">
+            <div style="margin-bottom:16px">
+              <h4 style="font-size:13px;color:var(--navy);margin-bottom:10px" id="dataRecordsTitle">السجلات والأرشيف</h4>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button class="btn btn-primary btn-sm" onclick="exportRecordsJSON()" id="btnExpJson">⬇ تصدير JSON</button>
+                <label class="btn btn-outline btn-sm" style="cursor:pointer"><span id="btnImpJson">⬆ استيراد JSON</span><input type="file" id="importJsonInput" accept=".json" onchange="importRecordsJSON(event)" style="display:none"></label>
+                <button class="btn btn-navy btn-sm" onclick="exportExcel()" id="btnExpExcel">⬇ تصدير Excel</button>
+                <label class="btn btn-outline btn-sm" style="cursor:pointer"><span id="btnImpExcel">⬆ استيراد Excel</span><input type="file" id="importExcelInput" accept=".xlsx,.xls" onchange="importExcel(event)" style="display:none"></label>
+              </div>
+              <p class="small muted" style="margin-top:8px" id="dataFormatHint">JSON يحفظ السجلات والصور والأرشيف بالكامل. Excel يصدّر البيانات ويستوردها دون تضمين الصور.</p>
+            </div>
+            <div style="border-top:1px solid var(--line);padding-top:14px">
+              <h4 style="font-size:13px;color:var(--navy);margin-bottom:10px" id="dataBackupTitle">نسخة احتياطية كاملة</h4>
+              <div style="display:flex;gap:10px;flex-wrap:wrap">
+                <button class="btn btn-outline" onclick="backupData()" id="btnBackup">⬇ تنزيل نسخة احتياطية</button>
+                <label class="btn btn-outline" style="cursor:pointer">
+                  <span id="btnRestore">⬆ استعادة نسخة احتياطية</span>
+                  <input type="file" id="restoreInput" accept=".json" onchange="restoreData(event)" style="display:none">
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="app-footer">
+      <div id="footerText">جميع الحقوق الفكرية محفوظة © بشير شراح ٢٠٢٦م</div>
+    </footer>
+  </main>
+</div>
+
+<div id="modalRoot"></div>
+<div id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script>
+/* ============ Storage & Utilities ============ */
+const LS = {users:'rt_users_v1', records:'rt_records_v1', settings:'rt_settings_v1', session:'rt_session_v1', notif:'rt_notif_log_v1'};
+const $ = id => document.getElementById(id);
+const today = () => { const n=new Date(); return new Date(n.getFullYear(),n.getMonth(),n.getDate()); };
+const uid = () => Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+
+function hashPass(p){
+  let h1=0xdeadbeef, h2=0x41c6ce57;
+  for(let i=0;i<p.length;i++){const c=p.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677);}
+  h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);
+  h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);
+  return (4294967296*(2097151&h2)+(h1>>>0)).toString(36);
+}
+function load(k,def){try{const raw=localStorage.getItem(k);return raw?JSON.parse(raw):def;}catch(e){return def;}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){toast(t('storageFull'));return false;}}
+function parseDate(s){if(!s)return null;const p=s.split('-').map(Number);return new Date(p[0],p[1]-1,p[2]);}
+function fmtDate(s){if(!s)return '—';const d=parseDate(s);if(!d)return '—';return d.toLocaleDateString(state.settings.lang==='ar'?'ar-SA':'en-GB',{year:'numeric',month:'2-digit',day:'2-digit'});}
+function daysLeft(s){const d=parseDate(s);if(!d)return 9999;return Math.round((d-today())/86400000);}
+function statusOf(s){const d=daysLeft(s);if(d<=0)return 'gray';if(d<60)return 'red';if(d<90)return 'orange';return 'green';}
+function statusLabel(s){const k=statusOf(s);return t(k==='gray'?'expired':k==='red'?'less60':k==='orange'?'less90':'safe');}
+function esc(v){return String(v??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));}
+function toast(msg){const el=$('toast');el.textContent=msg;el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),2600);}
+
+/* ============ State ============ */
+let state = {
+  users: load(LS.users,[]),
+  records: load(LS.records,[]),
+  settings: load(LS.settings,{lang:'ar',logo:'',orgName:'',sponsors:['جودة','أركان العلا'],waEnabled:true,waAuto:false,waCountry:'966',waDays:'90,60,30',waTemplate:'مرحباً {name}،\n\nنود تذكيركم بأن صلاحية الإقامة رقم {resno} تنتهي بتاريخ {date}، ويتبقى {days} يوماً.\nالكفيل: {sponsor}\n\n{org}',waCloudEnabled:false,waPhoneId:'',waToken:'',waTemplateName:'',waLang:'ar'}),
+  currentUser: null,
+  authMode:'login',
+  pendingImage:null,
+  editId:null
+};
+// Remove the old default admin account; promote the first real account to main manager.
+state.users=state.users.filter(u=>String(u.username||'').toLowerCase()!=='admin');
+if(state.users.length && !state.users.some(u=>u.role==='admin'&&u.status==='approved')){
+  const first=state.users.find(u=>u.status==='approved')||state.users[0];
+  first.role='admin'; first.status='approved';
+}
+save(LS.users,state.users);
+const DEF_WA={waEnabled:true,waAuto:false,waCountry:'966',waDays:'90,60,30',waTemplate:'مرحباً {name}،\n\nنود تذكيركم بأن صلاحية الإقامة رقم {resno} تنتهي بتاريخ {date}، ويتبقى {days} يوماً.\nالكفيل: {sponsor}\n\n{org}',waCloudEnabled:false,waPhoneId:'',waToken:'',waTemplateName:'',waLang:'ar'};
+state.settings={...DEF_WA,...state.settings};
+if(!state.settings.sponsors || !state.settings.sponsors.length) state.settings.sponsors=['جودة','أركان العلا'];
+
+/* ============ i18n ============ */
+const I18N={
+  ar:{
+    appName:'نظام متابعة الإقامات', sub:'Residency Expiry Tracker',
+    authHeroTitle:'إدارة إقامات منظمة وآمنة',
+    authHeroText:'نظام متكامل لمتابعة صلاحية إقامات الموظفين، مع تنبيهات مبكرة، أرشيف للصور، تقارير قابلة للطباعة والتصدير، وصلاحيات دخول آمنة.',
+    login:'تسجيل الدخول', loginSub:'أدخل بياناتك للوصول إلى نظام متابعة الإقامات.',
+    username:'اسم المستخدم', password:'كلمة المرور', fullName:'الاسم الكامل',
+    confirmPass:'تأكيد كلمة المرور', createAccount:'إنشاء حساب',
+    noAccount:'ليس لديك حساب؟', haveAccount:'لديك حساب بالفعل؟', createUser:'إنشاء مستخدم جديد', backLogin:'العودة لتسجيل الدخول',
+    loginBtn:'دخول', signupBtn:'إنشاء حساب',
+    recTab:'سجل صلاحية الإقامات', archive:'الأرشيف', reports:'التقارير', settings:'الإعدادات',
+    total:'إجمالي الإقامات', within90:'تنتهي خلال ٩٠ يوم', within60:'تنتهي خلال ٦٠ يوم', expired:'منتهية',
+    recordsTitle:'سجل صلاحية الإقامات', recordsSub:'متابعة تواريخ الانتهاء والأيام المتبقية لكل موظف.',
+    addRecord:'+ إضافة إقامة', editRecord:'تعديل سجل الإقامة', newRecord:'إضافة سجل إقامة جديد',
+    exportCSV:'⬇ تصدير CSV', print:'🖨 طباعة',
+    search:'بحث بالاسم أو الرقم الوظيفي أو رقم الإقامة...',
+    allStatus:'كل الحالات', less60:'أقل من ٦٠ يوم', less90:'٦٠ – ٩٠ يوم', safe:'أكثر من ٩٠ يوم',
+    empId:'الرقم الوظيفي', name:'اسم الموظف', sponsor:'اسم الكفيل', resNo:'رقم الإقامة', expiry:'تاريخ الانتهاء', daysLeft:'الأيام المتبقية', status:'الحالة', actions:'إجراءات',
+    emptyRecords:'لا توجد سجلات بعد. اضغط «إضافة إقامة» للبدء.',
+    archiveTitle:'أرشيف صور الإقامات', archiveSub:'جميع صور الإقامات المرفوعة، مع إمكانية التعديل والحذف.',
+    archiveEmpty:'لا توجد صور في الأرشيف. أضف صورة عند إنشاء أو تعديل سجل الإقامة.',
+    reportsTitle:'التقارير', reportsSub:'تقرير تفصيلي بحالات الإقامات، جاهز للطباعة والتصدير.',
+    reportHeading:'تقرير متابعة الإقامات', allRecords:'كل السجلات',
+    general:'الإعدادات العامة', generalSub:'اسم المنشأة، الشعار، واللغة.',
+    orgData:'بيانات المنشأة', orgName:'اسم المنشأة', logo:'شعار المؤسسة', uploadLogo:'رفع شعار', removeLogo:'إزالة الشعار',
+    sponsors:'قائمة الكفلاء (كل اسم في سطر)', language:'لغة البرنامج', save:'حفظ الإعدادات',
+    usersMgmt:'إدارة المستخدمين', usersSub:'الموافقة على الحسابات الجديدة وإدارة الصلاحيات.',
+    pendingTitle:'طلبات بانتظار الموافقة', approvedTitle:'المستخدمون المعتمدون',
+    approve:'موافقة', reject:'رفض', delete:'حذف',
+    changePassTitle:'تغيير كلمة المرور', currentPass:'كلمة المرور الحالية', newPass:'كلمة المرور الجديدة', changePass:'تغيير كلمة المرور',
+    dataTitle:'النسخ الاحتياطي والبيانات', dataSub:'احتفظ بنسخة من بياناتك أو استعدها.',
+    backup:'⬇ تنزيل نسخة احتياطية', restore:'⬆ استعادة نسخة احتياطية',
+    saveRecord:'حفظ السجل', cancel:'إلغاء', deleteConfirm:'هل أنت متأكد من حذف هذا السجل؟ لا يمكن التراجع.',
+    deleteUserConfirm:'هل تريد حذف هذا المستخدم؟',
+    imageUpload:'صورة الإقامة', imageHint:'اضغط لاختيار صورة (JPG / PNG)',
+    removeImage:'إزالة الصورة', viewImage:'عرض الصورة', noImage:'لا توجد صورة',
+    pendingMsg:'تم إنشاء الحساب. يرجى انتظار موافقة المدير الرئيسي.',
+    accountReady:'تم إنشاء الحساب بنجاح. يمكنك تسجيل الدخول الآن.',
+    wrongLogin:'اسم المستخدم أو كلمة المرور غير صحيحة.',
+    pendingLogin:'حسابك بانتظار موافقة المدير الرئيسي.',
+    existsUser:'اسم المستخدم مستخدم بالفعل.',
+    passMismatch:'كلمتا المرور غير متطابقتين.',
+    required:'يرجى تعبئة الحقول المطلوبة.',
+    saved:'تم الحفظ بنجاح.', edited:'تم تعديل السجل.', deleted:'تم حذف السجل.',
+    approvedMsg:'تمت الموافقة على المستخدم.', rejectedMsg:'تم رفض الطلب.',
+    passChanged:'تم تغيير كلمة المرور.', wrongPass:'كلمة المرور الحالية غير صحيحة.',
+    backupDone:'تم تنزيل النسخة الاحتياطية.', restoreDone:'تمت استعادة البيانات بنجاح.',
+    storageFull:'مساحة التخزين ممتلئة. جرّب صوراً أصغر أو احذف سجلات قديمة.',
+    logout:'تسجيل الخروج', admin:'المدير الرئيسي', userRole:'مستخدم',
+    addUser:'+ إضافة مستخدم', newUser:'إضافة مستخدم جديد', createUserBtn:'إنشاء المستخدم', userCreated:'تم إنشاء المستخدم بنجاح.',
+    approvalAuto:'سيتم إنشاء الحساب معتمداً مباشرة بموافقة المدير الرئيسي.', adminOnly:'هذه العملية متاحة للمدير الرئيسي فقط.',
+    footer:'جميع الحقوق الفكرية محفوظة © بشير شراح ٢٠٢٦م',
+    phone:'رقم الجوال (واتساب)', notifTab:'إشعارات واتساب', notifTitle:'إشعارات واتساب', notifSub:'تنبيهات تلقائية للموظفين قبل انتهاء الإقامة عبر واتساب.',
+    refresh:'↻ تحديث', sendDue:'إرسال التنبيهات المستحقة', sendWa:'إرسال واتساب',
+    notifNote:'يتم فحص السجلات تلقائياً عند فتح البرنامج. الإرسال المباشر يفتح محادثة واتساب للموظف برسالة جاهزة. لتفعيل الإرسال التلقائي الكامل دون تدخل، أضف بيانات WhatsApp Cloud API في الإعدادات.',
+    noNotifs:'لا توجد تنبيهات مستحقة حالياً.', noPhone:'لا يوجد رقم جوال لهذا الموظف.',
+    setWhatsApp:'إعدادات إشعارات واتساب', setWhatsAppSub:'تحديد أيام التنبيه، نص الرسالة، وربط WhatsApp Cloud API للإرسال التلقائي.',
+    waEnabledLbl:'تفعيل تنبيهات واتساب', waAutoLbl:'إرسال تلقائي عند فتح البرنامج (يتطلب Cloud API)',
+    waCountry:'مفتاح الدولة', waDays:'أيام التنبيه (مفصولة بفاصلة)', waTemplate:'نص رسالة واتساب',
+    waVarsHint:'المتغيرات المتاحة: {name} الاسم، {days} الأيام المتبقية، {date} تاريخ الانتهاء، {resno} رقم الإقامة، {sponsor} الكفيل، {org} اسم المنشأة.',
+    waCloudLbl:'تفعيل WhatsApp Cloud API', waCloudHint:'للإرسال التلقائي 24/7 يجب ربط الخادم بجدولة يومية. داخل هذا البرنامج يتم الإرسال التلقائي عند فتحه فقط. يُخزَّن التوكن محلياً في المتصفح.',
+    saveWa:'حفظ إعدادات واتساب', waSaved:'تم حفظ إعدادات واتساب.', waOpened:'تم فتح واتساب برسالة جاهزة.',
+    waSentAuto:'تم إرسال التنبيهات التلقائية عبر Cloud API.', waCloudErr:'تعذر الإرسال عبر Cloud API. تحقق من البيانات.',
+    noWaPhone:'أضف رقم جوال للموظف أولاً.', dueNow:'مستحق الآن',
+    logoNone:'لا يوجد شعار', defaultOrg:'نظام متابعة الإقامات',
+    days:'يوم', today:'اليوم', expiredShort:'منتهية', remaining:'متبقي',
+    noRecordsReport:'لا توجد سجلات مطابقة.', edit:'تعديل', archiveEdit:'تعديل السجل', archiveDelImg:'حذف الصورة',
+    uploadFirst:'يرجى اختيار صورة أولاً.',
+    jsonExported:'تم تصدير ملف JSON.', jsonImported:'تم استيراد السجلات', invalidJson:'ملف JSON غير صالح.',
+    exportJson:'⬇ تصدير JSON', importJson:'⬆ استيراد JSON', exportExcel:'⬇ تصدير Excel', importExcel:'⬆ استيراد Excel',
+    replaceRecordsConfirm:'سيتم استبدال جميع السجلات الحالية بالبيانات المستوردة. هل تريد المتابعة؟',
+    excelLibMissing:'مكتبة Excel غير محملة. تحقق من الاتصال بالإنترنت.', excelExported:'تم تصدير ملف Excel.', excelImported:'تم استيراد سجلات Excel', invalidExcel:'ملف Excel غير صالح أو لا يحتوي على بيانات.',
+    recordsSheet:'السجلات', archiveSheet:'الأرشيف', hasImage:'يوجد صورة', archivedCount:'صور مؤرشفة', imageType:'نوع الصورة', currentImage:'الصورة الحالية', archivedAt:'تاريخ الأرشفة',
+    renew:'تجديد', renewTitle:'تجديد الإقامة واستبدال الصورة', oldImages:'الصور السابقة', noHistory:'لا توجد صور سابقة.', oldImage:'صورة مؤرشفة',
+    archiveUploadTitle:'رفع صورة إقامة وتفريغ البيانات', chooseRecord:'اختر السجل أو أنشئ سجلاً جديداً', newRecordOpt:'سجل جديد',
+    ocrHint:'بعد اختيار الصورة سيتم استخراج البيانات تلقائياً. راجع الحقول قبل الحفظ.',
+    ocrWorking:'جارٍ قراءة الصورة واستخراج البيانات...', ocrDone:'تم استخراج البيانات. راجعها وعدّل ما يلزم.', ocrFailed:'تعذر استخراج النص. أدخل البيانات يدوياً.', ocrManual:'يمكنك ملء الحقول يدوياً من الصورة.', ocrEmpty:'لم يتم العثور على نص واضح في الصورة.',
+    saveImage:'حفظ الصورة والبيانات', renewedMsg:'تم تجديد الإقامة وأرشفة الصورة القديمة.', imageSaved:'تم تحديث صورة الإقامة.', imageAdded:'تمت إضافة السجل والصورة إلى الأرشيف.',
+    dataRecordsTitle:'السجلات والأرشيف', dataBackupTitle:'نسخة احتياطية كاملة', dataFormatHint:'JSON يحفظ السجلات والصور والأرشيف بالكامل. Excel يصدّر البيانات ويستوردها دون تضمين الصور.'
+  },
+  en:{
+    appName:'Residency Expiry Tracker', sub:'Employee Residency Management',
+    authHeroTitle:'Organized & Secure Residency Management',
+    authHeroText:'A complete system to track employee residency validity with early alerts, photo archive, printable reports, and secure access.',
+    login:'Sign In', loginSub:'Enter your credentials to access the residency tracker.',
+    username:'Username', password:'Password', fullName:'Full Name',
+    confirmPass:'Confirm Password', createAccount:'Create Account',
+    noAccount:"Don't have an account?", haveAccount:'Already have an account?', createUser:'Create new user', backLogin:'Back to sign in',
+    loginBtn:'Sign In', signupBtn:'Create Account',
+    recTab:'Residency Validity Log', archive:'Archive', reports:'Reports', settings:'Settings',
+    total:'Total residencies', within90:'Expiring in 90 days', within60:'Expiring in 60 days', expired:'Expired',
+    recordsTitle:'Residency Validity Log', recordsSub:'Track expiry dates and remaining days for every employee.',
+    addRecord:'+ Add Residency', editRecord:'Edit Residency Record', newRecord:'Add New Residency',
+    exportCSV:'⬇ Export CSV', print:'🖨 Print',
+    search:'Search by name, employee ID, or residency number...',
+    allStatus:'All statuses', less60:'Less than 60 days', less90:'60 – 90 days', safe:'More than 90 days',
+    empId:'Employee ID', name:'Employee Name', sponsor:'Sponsor', resNo:'Residency No.', expiry:'Expiry Date', daysLeft:'Days Left', status:'Status', actions:'Actions',
+    emptyRecords:'No records yet. Click “Add Residency” to start.',
+    archiveTitle:'Residency Photo Archive', archiveSub:'All uploaded residency images, with edit and delete options.',
+    archiveEmpty:'No images in the archive. Add an image when creating or editing a record.',
+    reportsTitle:'Reports', reportsSub:'Detailed residency status report, ready to print and export.',
+    reportHeading:'Residency Tracking Report', allRecords:'All records',
+    general:'General Settings', generalSub:'Organization name, logo, and language.',
+    orgData:'Organization Details', orgName:'Organization Name', logo:'Organization Logo', uploadLogo:'Upload Logo', removeLogo:'Remove Logo',
+    sponsors:'Sponsors list (one per line)', language:'Program Language', save:'Save Settings',
+    usersMgmt:'User Management', usersSub:'Approve new accounts and manage roles.',
+    pendingTitle:'Pending Approval', approvedTitle:'Approved Users',
+    approve:'Approve', reject:'Reject', delete:'Delete',
+    changePassTitle:'Change Password', currentPass:'Current Password', newPass:'New Password', changePass:'Change Password',
+    dataTitle:'Backup & Data', dataSub:'Keep a copy of your data or restore it.',
+    backup:'⬇ Download Backup', restore:'⬆ Restore Backup',
+    saveRecord:'Save Record', cancel:'Cancel', deleteConfirm:'Are you sure you want to delete this record? This cannot be undone.',
+    deleteUserConfirm:'Delete this user?',
+    imageUpload:'Residency Image', imageHint:'Click to choose an image (JPG / PNG)',
+    removeImage:'Remove image', viewImage:'View image', noImage:'No image',
+    pendingMsg:'Account created. Please wait for the main manager’s approval.',
+    accountReady:'Account created successfully. You can sign in now.',
+    wrongLogin:'Incorrect username or password.',
+    pendingLogin:'Your account is awaiting the main manager’s approval.',
+    existsUser:'Username already exists.',
+    passMismatch:'Passwords do not match.',
+    required:'Please fill the required fields.',
+    saved:'Saved successfully.', edited:'Record updated.', deleted:'Record deleted.',
+    approvedMsg:'User approved.', rejectedMsg:'Request rejected.',
+    passChanged:'Password changed.', wrongPass:'Current password is incorrect.',
+    backupDone:'Backup downloaded.', restoreDone:'Data restored successfully.',
+    storageFull:'Storage is full. Try smaller images or delete old records.',
+    logout:'Sign Out', admin:'Main Manager', userRole:'User',
+    addUser:'+ Add User', newUser:'Add New User', createUserBtn:'Create User', userCreated:'User created successfully.',
+    approvalAuto:'This account will be approved automatically by the main manager.', adminOnly:'This action is available to the main manager only.',
+    footer:'All intellectual rights reserved © Bashir Sharah 2026',
+    phone:'Mobile (WhatsApp)', notifTab:'WhatsApp Alerts', notifTitle:'WhatsApp Alerts', notifSub:'Automatic reminders before residency expiry.',
+    refresh:'↻ Refresh', sendDue:'Send Due Alerts', sendWa:'Send WhatsApp',
+    notifNote:'Records are checked automatically when the app opens. Direct send opens the employee’s WhatsApp chat with a ready message. For fully automatic sending, configure WhatsApp Cloud API in Settings.',
+    noNotifs:'No due alerts right now.', noPhone:'No mobile number for this employee.',
+    setWhatsApp:'WhatsApp Alert Settings', setWhatsAppSub:'Set alert days, message text, and connect WhatsApp Cloud API.',
+    waEnabledLbl:'Enable WhatsApp alerts', waAutoLbl:'Auto-send when the app opens (requires Cloud API)',
+    waCountry:'Country code', waDays:'Alert days (comma separated)', waTemplate:'WhatsApp message template',
+    waVarsHint:'Available variables: {name}, {days}, {date}, {resno}, {sponsor}, {org}.',
+    waCloudLbl:'Enable WhatsApp Cloud API', waCloudHint:'For 24/7 automatic sending, connect a server with a daily scheduler. This app auto-sends only while open. The token is stored locally in the browser.',
+    saveWa:'Save WhatsApp Settings', waSaved:'WhatsApp settings saved.', waOpened:'WhatsApp opened with a ready message.',
+    waSentAuto:'Automatic Cloud API alerts sent.', waCloudErr:'Cloud API send failed. Check your settings.',
+    noWaPhone:'Add a mobile number for the employee first.', dueNow:'Due now',
+    logoNone:'No logo', defaultOrg:'Residency Tracker',
+    days:'days', today:'Today', expiredShort:'Expired', remaining:'left',
+    noRecordsReport:'No matching records.', edit:'Edit', archiveEdit:'Edit record', archiveDelImg:'Delete image',
+    uploadFirst:'Please choose an image first.',
+    jsonExported:'JSON file exported.', jsonImported:'Records imported', invalidJson:'Invalid JSON file.',
+    exportJson:'⬇ Export JSON', importJson:'⬆ Import JSON', exportExcel:'⬇ Export Excel', importExcel:'⬆ Import Excel',
+    replaceRecordsConfirm:'This will replace all current records with the imported data. Continue?',
+    excelLibMissing:'Excel library is not loaded. Check your internet connection.', excelExported:'Excel file exported.', excelImported:'Excel records imported', invalidExcel:'Invalid Excel file or no data found.',
+    recordsSheet:'Records', archiveSheet:'Archive', hasImage:'Has image', archivedCount:'Archived images', imageType:'Image type', currentImage:'Current image', archivedAt:'Archived at',
+    renew:'Renew', renewTitle:'Renew residency and replace image', oldImages:'Previous images', noHistory:'No previous images.', oldImage:'Archived image',
+    archiveUploadTitle:'Upload residency image and extract data', chooseRecord:'Choose a record or create a new one', newRecordOpt:'New record',
+    ocrHint:'After choosing an image, data will be extracted automatically. Review the fields before saving.',
+    ocrWorking:'Reading image and extracting data...', ocrDone:'Data extracted. Review and edit as needed.', ocrFailed:'Could not extract text. Enter data manually.', ocrManual:'You can fill the fields manually from the image.', ocrEmpty:'No clear text found in the image.',
+    saveImage:'Save image and data', renewedMsg:'Residency renewed and old image archived.', imageSaved:'Residency image updated.', imageAdded:'Record and image added to archive.',
+    dataRecordsTitle:'Records & Archive', dataBackupTitle:'Full Backup', dataFormatHint:'JSON keeps records, images, and archive. Excel exports/imports data without images.'
+  }
+};
+function t(k){return (I18N[state.settings.lang]&&I18N[state.settings.lang][k])||I18N.ar[k]||k;}
+
+/* ============ Auth UI ============ */
+function applyLang(){
+  const ar = state.settings.lang==='ar';
+  document.documentElement.lang = ar?'ar':'en';
+  document.documentElement.dir = ar?'rtl':'ltr';
+  $('langBtn').textContent = ar?'EN':'ع';
+  document.querySelectorAll('[id]').forEach(()=>{});
+  const set=(id,txt)=>{const el=$(id);if(el)el.textContent=txt;};
+  set('authHeroTitle',t('authHeroTitle')); set('authHeroText',t('authHeroText'));
+  set('authTitle',state.authMode==='login'?t('login'):t('createAccount'));
+  set('authSub',state.authMode==='login'?t('loginSub'):t('signupSub')||t('loginSub'));
+  set('lblUser',t('username')); set('lblPass',t('password')); set('lblUser2',t('username')); set('lblPass2',t('password')); set('lblPass3',t('confirmPass'));
+  set('lblFullName',t('fullName')); set('btnLogin',t('loginBtn')); set('btnSignup',t('signupBtn'));
+  set('switchText',state.authMode==='login'?t('noAccount'):t('haveAccount'));
+  set('switchBtn',state.authMode==='login'?t('createUser'):t('backLogin'));
+  set('orgTitle',state.settings.orgName||t('appName')); set('orgSub',t('sub'));
+  set('tabRecords',t('recTab')); set('tabArchive',t('archive')); set('tabReports',t('reports')); set('tabNotif',t('notifTab')); set('tabSettings',t('settings'));
+  set('stTotalLbl',t('total')); set('st90Lbl',t('within90')); set('st60Lbl',t('within60')); set('stExpLbl',t('expired'));
+  set('recordsTitle',t('recordsTitle')); set('recordsSub',t('recordsSub')); set('btnAdd',t('addRecord')); set('btnExportTop',t('exportCSV'));
+  set('searchInput',null); $('searchInput').placeholder=t('search');
+  const fs=$('filterSelect');
+  fs.options[0].text=t('allStatus'); fs.options[1].text=t('less60'); fs.options[2].text=t('less90'); fs.options[3].text=t('safe'); fs.options[4].text=t('expiredShort');
+  set('thEmpId',t('empId')); set('thName',t('name')); set('thSponsor',t('sponsor')); set('thResNo',t('resNo')); set('thExpiry',t('expiry')); set('thDays',t('daysLeft')); set('thStatus',t('status')); set('thActions',t('actions'));
+  set('emptyRecordsText',t('emptyRecords'));
+  set('archiveTitle',t('archiveTitle')); set('archiveSub',t('archiveSub')); set('archiveEmptyText',t('archiveEmpty')); set('btnArchiveUpload','📷 '+t('archiveUploadTitle'));
+  set('reportsTitle',t('reportsTitle')); set('reportsSub',t('reportsSub')); set('repHeading',t('reportHeading'));
+  set('btnPrint',t('print')); set('btnExportReport',t('exportCSV'));
+  const rf=$('reportFilter'); rf.options[0].text=t('allRecords'); rf.options[1].text=t('within90'); rf.options[2].text=t('within60'); rf.options[3].text=t('expired');
+  set('setGeneral',t('general')); set('setGeneralSub',t('generalSub')); set('setOrg',t('orgData')); set('lblOrgName',t('orgName')); set('lblLogo',t('logo')); set('lblUploadLogo',t('uploadLogo')); set('btnRemoveLogo',t('removeLogo')); set('lblSponsors',t('sponsors')); set('lblLanguage',t('language')); set('btnSaveGeneral',t('save'));
+  set('setUsers',t('usersMgmt')); set('setUsersSub',t('usersSub')); set('pendingTitle',t('pendingTitle')); set('approvedTitle',t('approvedTitle')); set('btnAddUser',t('addUser'));
+  set('changePassTitle',t('changePassTitle')); set('lblCurrentPass',t('currentPass')); set('lblNewPass',t('newPass')); set('btnChangePass',t('changePass'));
+  set('setData',t('dataTitle')); set('setDataSub',t('dataSub')); set('btnBackup',t('backup')); set('btnRestore',t('restore'));
+  set('dataRecordsTitle',t('dataRecordsTitle')); set('dataBackupTitle',t('dataBackupTitle')); set('dataFormatHint',t('dataFormatHint'));
+  set('btnExpJson',t('exportJson')); set('btnImpJson',t('importJson')); set('btnExpExcel',t('exportExcel')); set('btnImpExcel',t('importExcel'));
+  set('notifTitle',t('notifTitle')); set('notifSub',t('notifSub')); set('btnRefreshNotif',t('refresh')); set('btnSendAllWa',t('sendDue')); set('notifNote',t('notifNote')); set('notifEmptyText',t('noNotifs'));
+  set('setWhatsApp',t('setWhatsApp')); set('setWhatsAppSub',t('setWhatsAppSub')); set('lblWaEnabled',t('waEnabledLbl')); set('lblWaAuto',t('waAutoLbl')); set('lblWaCountry',t('waCountry')); set('lblWaDays',t('waDays')); set('lblWaTemplate',t('waTemplate')); set('waVarsHint',t('waVarsHint')); set('lblWaCloud',t('waCloudLbl')); set('waCloudHint',t('waCloudHint')); set('btnSaveWa',t('saveWa'));
+  set('footerText',t('footer'));
+  if(state.currentUser){set('userRole',state.currentUser.role==='admin'?t('admin'):t('userRole'));set('userName',state.currentUser.name);}
+  applyLogo();
+}
+function toggleAuth(){
+  state.authMode = state.authMode==='login'?'signup':'login';
+  $('loginForm').classList.toggle('hidden',state.authMode!=='login');
+  $('signupForm').classList.toggle('hidden',state.authMode!=='signup');
+  $('authMsg').innerHTML='';
+  applyLang();
+}
+function doLogin(e){
+  e.preventDefault();
+  const u=$('loginUser').value.trim().toLowerCase(), p=$('loginPass').value;
+  const user=state.users.find(x=>x.username.toLowerCase()===u);
+  if(!user || user.pass!==hashPass(p)){authMsg(t('wrongLogin'),'error');return false;}
+  if(user.status==='pending'){authMsg(t('pendingLogin'),'error');return false;}
+  state.currentUser=user;
+  sessionStorage.setItem(LS.session,user.id);
+  enterApp(); return false;
+}
+function doSignup(e){
+  e.preventDefault();
+  const name=$('suName').value.trim(), u=$('suUser').value.trim(), p=$('suPass').value, p2=$('suPass2').value;
+  if(!name||!u||!p){authMsg(t('required'),'error');return false;}
+  if(p!==p2){authMsg(t('passMismatch'),'error');return false;}
+  if(state.users.some(x=>x.username.toLowerCase()===u.toLowerCase())){authMsg(t('existsUser'),'error');return false;}
+  const isFirst=state.users.length===0;
+  state.users.push({id:uid(),name,username:u,pass:hashPass(p),role:isFirst?'admin':'user',status:isFirst?'approved':'pending',createdAt:Date.now()});
+  save(LS.users,state.users);
+  $('signupForm').reset();
+  $('loginUser').value=u;
+  state.authMode='login';
+  $('loginForm').classList.remove('hidden');
+  $('signupForm').classList.add('hidden');
+  applyLang();
+  authMsg(isFirst?t('accountReady'):t('pendingMsg'),'success');
+  refreshPendingBadge();
+  return false;
+}
+function authMsg(msg,type){$('authMsg').innerHTML='<div class="'+type+'">'+esc(msg)+'</div>';}
+function logout(){
+  sessionStorage.removeItem(LS.session); state.currentUser=null;
+  $('appView').classList.add('hidden'); $('authView').classList.remove('hidden');
+  $('loginForm').reset();
+}
+
+/* ============ App / Tabs ============ */
+function enterApp(){
+  $('authView').classList.add('hidden'); $('appView').classList.remove('hidden');
+  $('userName').textContent=state.currentUser.name;
+  $('userAvatar').textContent=state.currentUser.name.slice(0,1);
+  $('userRole').textContent=state.currentUser.role==='admin'?t('admin'):t('userRole');
+  $('tabSettings').classList.toggle('hidden',state.currentUser.role!=='admin');
+  loadSettingsForm(); applyLang(); renderAll(); showTab('records');
+  setTimeout(autoWhatsAppCheck,800);
+}
+function showTab(name){
+  if(name==='settings'&&state.currentUser.role!=='admin')name='records';
+  ['records','archive','reports','notifications','settings'].forEach(n=>{
+    const sec=$('tab-'+n); if(sec)sec.classList.toggle('hidden',n!==name);
+  });
+  document.querySelectorAll('.nav-tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));
+  if(name==='records')renderRecords();
+  if(name==='archive')renderArchive();
+  if(name==='reports')renderReport();
+  if(name==='notifications')renderNotifications();
+  if(name==='settings'){loadSettingsForm();renderUsers();}
+}
+function renderAll(){renderStats();renderRecords();renderArchive();renderReport();renderNotifications();refreshPendingBadge();}
+
+/* ============ Logo ============ */
+function applyLogo(){
+  const logo=state.settings.logo;
+  ['authLogo','topLogo'].forEach(id=>{const el=$(id);if(!el)return;el.innerHTML=logo?'<img src="'+logo+'" alt="logo">':'إ';});
+  const prev=$('logoPreview'); if(prev)prev.innerHTML=logo?'<img src="'+logo+'">':t('logoNone');
+  const wrap=$('repLogoWrap'); if(wrap)wrap.innerHTML=logo?'<img src="'+logo+'" style="max-height:56px;max-width:140px">':'';
+}
+
+/* ============ Records ============ */
+function renderStats(){
+  const rs=state.records;
+  const c90=rs.filter(r=>{const d=daysLeft(r.expiry);return d>0&&d<90;}).length;
+  const c60=rs.filter(r=>{const d=daysLeft(r.expiry);return d>0&&d<60;}).length;
+  const ex=rs.filter(r=>daysLeft(r.expiry)<=0).length;
+  $('stTotal').textContent=rs.length; $('st90').textContent=c90; $('st60').textContent=c60; $('stExp').textContent=ex;
+}
+function getFiltered(){
+  const q=($('searchInput').value||'').trim().toLowerCase();
+  const f=$('filterSelect').value;
+  return state.records.filter(r=>{
+    const hay=(r.empId+' '+r.name+' '+r.resNo+' '+r.sponsor).toLowerCase();
+    if(q&&!hay.includes(q))return false;
+    if(f!=='all'&&statusOf(r.expiry)!==f)return false;
+    return true;
+  }).sort((a,b)=>daysLeft(a.expiry)-daysLeft(b.expiry));
+}
+function renderRecords(){
+  const list=getFiltered(); const tb=$('recordsBody'); tb.innerHTML='';
+  $('recordsEmpty').classList.toggle('hidden',list.length>0);
+  list.forEach((r,i)=>{
+    const d=daysLeft(r.expiry), st=statusOf(r.expiry), tr=document.createElement('tr');
+    tr.className='row-'+st;
+    let daysText = d<=0 ? t('expiredShort') : (d===0?t('today'):d+' '+t('days'));
+    tr.innerHTML='<td>'+(i+1)+'</td><td><b>'+esc(r.empId)+'</b></td><td>'+esc(r.name)+(r.phone?'<div class="small muted" style="margin-top:2px">'+esc(r.phone)+'</div>':'')+'</td><td>'+esc(r.sponsor)+'</td><td>'+esc(r.resNo)+'</td><td>'+fmtDate(r.expiry)+'</td><td><b>'+daysText+'</b></td>'+
+      '<td><span class="pill '+st+'">'+statusLabel(r.expiry)+'</span></td>'+
+      '<td><div class="action-group">'+
+      (r.phone?'<button class="mini wa" onclick="sendWaRecord(\''+r.id+'\')" title="WhatsApp">✆</button>':'')+
+      '<button class="mini edit" onclick="openRecordModal(\''+r.id+'\')" title="'+t('edit')+'">✎</button>'+
+      (r.image?'<button class="mini img" onclick="viewImage(\''+r.id+'\')" title="'+t('viewImage')+'">🖼</button>':'')+
+      '<button class="mini del" onclick="deleteRecord(\''+r.id+'\')" title="'+t('delete')+'">🗑</button>'+
+      '</div></td>';
+    tb.appendChild(tr);
+  });
+}
+
+function sponsorOptions(selected){
+  const list=state.settings.sponsors&&state.settings.sponsors.length?state.settings.sponsors:['جودة','أركان العلا'];
+  return list.map(s=>'<option value="'+esc(s)+'"'+(s===selected?' selected':'')+'>'+esc(s)+'</option>').join('');
+}
+function openRecordModal(id){
+  state.editId=id||null; state.pendingImage=null;
+  const r=id?state.records.find(x=>x.id===id):null;
+  if(r)state.pendingImage=r.image||null;
+  const html='<div class="modal-overlay" onclick="if(event.target===this)closeModal()"><div class="modal">'+
+    '<div class="modal-head"><h3>'+(id?t('editRecord'):t('newRecord'))+'</h3><button class="icon-btn" onclick="closeModal()">✕</button></div>'+
+    '<div class="modal-body"><form id="recordForm" onsubmit="return saveRecord(event)">'+
+    '<div class="form-grid">'+
+    '<div class="field"><label>'+t('empId')+' *</label><input id="fEmp" required value="'+esc(r?r.empId:'')+'"></div>'+
+    '<div class="field"><label>'+t('name')+' *</label><input id="fName" required value="'+esc(r?r.name:'')+'"></div>'+
+    '<div class="field"><label>'+t('sponsor')+' *</label><select id="fSponsor">'+sponsorOptions(r?r.sponsor:'')+'</select></div>'+
+    '<div class="field"><label>'+t('resNo')+' *</label><input id="fRes" required value="'+esc(r?r.resNo:'')+'"></div>'+
+    '<div class="field"><label>'+t('expiry')+' *</label><input type="date" id="fExpiry" required value="'+(r?r.expiry:'')+'"></div>'+
+    '<div class="field"><label>'+t('phone')+'</label><input id="fPhone" inputmode="tel" placeholder="05xxxxxxxx" value="'+esc(r?r.phone||'':'')+'"></div>'+
+    '<div class="field full"><label>'+t('imageUpload')+'</label>'+
+    '<label class="upload-zone" for="fImage"><div class="up-icon">📷</div><p>'+t('imageHint')+'</p><input type="file" id="fImage" accept="image/*" onchange="handleRecordImage(event)"></label>'+
+    '<div id="imgPrevWrap" class="image-preview '+(state.pendingImage?'':'hidden')+'"><img id="imgPrev" src="'+(state.pendingImage||'')+'"><button type="button" onclick="clearRecordImage()">✕</button></div>'+
+    '</div></div></form></div>'+
+    '<div class="modal-foot"><button class="btn btn-light" onclick="closeModal()">'+t('cancel')+'</button><button class="btn btn-primary" onclick="document.getElementById(\'recordForm\').requestSubmit()">'+t('saveRecord')+'</button></div>'+
+    '</div></div>';
+  $('modalRoot').innerHTML=html;
+}
+function closeModal(){$('modalRoot').innerHTML='';state.pendingImage=null;state.editId=null;}
+function handleRecordImage(e){
+  const f=e.target.files[0]; if(!f)return;
+  resizeImage(f,1000,.68,data=>{state.pendingImage=data;$('imgPrev').src=data;$('imgPrevWrap').classList.remove('hidden');});
+}
+function clearRecordImage(){state.pendingImage=null;$('imgPrevWrap').classList.add('hidden');$('fImage').value='';}
+function saveRecord(e){
+  e.preventDefault();
+  const rec={empId:$('fEmp').value.trim(),name:$('fName').value.trim(),sponsor:$('fSponsor').value,resNo:$('fRes').value.trim(),expiry:$('fExpiry').value,phone:$('fPhone').value.trim(),image:state.pendingImage||''};
+  if(!rec.empId||!rec.name||!rec.resNo||!rec.expiry){toast(t('required'));return false;}
+  if(state.editId){
+    const idx=state.records.findIndex(x=>x.id===state.editId);
+    if(idx>-1)state.records[idx]={...state.records[idx],...rec,updatedAt:Date.now()};
+    toast(t('edited'));
+  }else{
+    state.records.push({id:uid(),...rec,createdAt:Date.now(),updatedAt:Date.now()});
+    toast(t('saved'));
+  }
+  save(LS.records,state.records); closeModal(); renderAll(); return false;
+}
+function deleteRecord(id){
+  if(!confirm(t('deleteConfirm')))return;
+  state.records=state.records.filter(r=>r.id!==id);
+  save(LS.records,state.records); renderAll(); toast(t('deleted'));
+}
+function viewImage(id){
+  const r=state.records.find(x=>x.id===id); if(!r||!r.image)return;
+  $('modalRoot').innerHTML='<div class="lightbox" onclick="closeModal()"><img src="'+r.image+'"></div>';
+}
+
+/* ============ Archive ============ */
+function renderArchive(){
+  const list=state.records.filter(r=>!!r.image).sort((a,b)=>daysLeft(a.expiry)-daysLeft(b.expiry));
+  const g=$('archiveGrid'); g.innerHTML='';
+  $('archiveEmpty').classList.toggle('hidden',list.length>0);
+  list.forEach(r=>{
+    const st=statusOf(r.expiry), d=daysLeft(r.expiry);
+    const card=document.createElement('div');card.className='archive-card';
+    const hist=(r.imageHistory||[]).length;
+    card.innerHTML='<div class="archive-img" onclick="viewImage(\''+r.id+'\')"><img src="'+r.image+'" alt="">'+(hist?'<span class="archive-history-badge">📚 '+hist+'</span>':'')+'</div>'+
+      '<div class="archive-info"><b>'+esc(r.name)+'</b><span>'+esc(r.empId)+' • '+esc(r.resNo)+'</span>'+
+      '<span>'+fmtDate(r.expiry)+' • '+(d<=0?t('expiredShort'):d+' '+t('days'))+'</span>'+
+      '<div style="margin-top:8px"><span class="pill '+st+'">'+statusLabel(r.expiry)+'</span></div>'+
+      '<div class="archive-actions">'+
+      '<button class="btn btn-primary btn-sm" onclick="openArchiveUpload(\''+r.id+'\',true)">🔄 '+t('renew')+'</button>'+
+      '<button class="btn btn-light btn-sm" onclick="openRecordModal(\''+r.id+'\')">✎ '+t('archiveEdit')+'</button>'+
+      (hist?'<button class="btn btn-light btn-sm" onclick="viewHistory(\''+r.id+'\')">📚 '+t('oldImages')+'</button>':'')+
+      '<button class="btn btn-light btn-sm" onclick="removeArchiveImage(\''+r.id+'\')">🖼 '+t('archiveDelImg')+'</button>'+
+      '<button class="btn btn-danger btn-sm" onclick="deleteRecord(\''+r.id+'\')">🗑</button>'+
+      '</div></div>';
+    g.appendChild(card);
+  });
+}
+function removeArchiveImage(id){
+  const r=state.records.find(x=>x.id===id);if(!r)return;
+  if(!confirm(t('removeImage')+'؟'))return;
+  r.image='';save(LS.records,state.records);renderAll();toast(t('saved'));
+}
+function viewHistory(id){
+  const r=state.records.find(x=>x.id===id);if(!r)return;
+  const hist=r.imageHistory||[];
+  $('modalRoot').innerHTML='<div class="modal-overlay" onclick="if(event.target===this)closeModal()"><div class="modal"><div class="modal-head"><h3>📚 '+t('oldImages')+' — '+esc(r.name)+'</h3><button class="icon-btn" onclick="closeModal()">✕</button></div><div class="modal-body">'+
+    (hist.length?hist.map((h,i)=>'<div style="border:1px solid var(--line);border-radius:11px;padding:10px;margin-bottom:10px"><div style="display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--muted);margin-bottom:7px"><b style="color:var(--navy)">'+t('oldImage')+' '+(hist.length-i)+'</b><span>'+fmtDate(h.expiry)+' • '+esc(h.resNo||'')+'</span></div><img src="'+h.image+'" style="width:100%;max-height:240px;object-fit:contain;border-radius:8px;cursor:zoom-in" onclick="showLightbox(this.src)"></div>').join(''):'<div class="empty">'+t('noHistory')+'</div>')+
+    '</div></div></div>';
+}
+function showLightbox(src){
+  $('modalRoot').innerHTML='<div class="lightbox" onclick="closeModal()"><img src="'+src+'"></div>';
+}
+function openArchiveUpload(id,renew){
+  if(!state.currentUser)return;
+  state.archiveTargetId=id||null; state.archiveRenew=!!renew; state.archiveImage=null;
+  const r=id?state.records.find(x=>x.id===id):null;
+  if(r)state.archiveImage='';
+  const options='<option value="">— '+t('newRecordOpt')+' —</option>'+state.records.map(x=>'<option value="'+x.id+'"'+(x.id===id?' selected':'')+'>'+esc(x.name)+' • '+esc(x.resNo)+'</option>').join('');
+  $('modalRoot').innerHTML='<div class="modal-overlay" onclick="if(event.target===this)closeModal()"><div class="modal"><div class="modal-head"><h3>'+(renew?'🔄 '+t('renewTitle'):'📷 '+t('archiveUploadTitle'))+'</h3><button class="icon-btn" onclick="closeModal()">✕</button></div><div class="modal-body">'+
+    '<div class="field"><label>'+t('chooseRecord')+'</label><select id="auRecord" onchange="archiveSelectChanged(this.value)">'+options+'</select></div>'+
+    '<label class="upload-zone" for="auFile"><div class="up-icon">📷</div><p>'+t('imageHint')+'</p><input type="file" id="auFile" accept="image/*" onchange="handleArchiveFile(event)"></label>'+
+    '<div id="auStatus" class="small muted" style="margin-top:8px"></div>'+
+    '<div id="auPrev" class="image-preview '+(r&&r.image?'':'hidden')+'"><img id="auPrevImg" src="'+(r&&r.image?r.image:'')+'"></div>'+
+    '<div class="form-grid" style="margin-top:14px">'+
+    '<div class="field"><label>'+t('empId')+'</label><input id="auEmp" value="'+esc(r?r.empId:'')+'"></div>'+
+    '<div class="field"><label>'+t('name')+'</label><input id="auName" value="'+esc(r?r.name:'')+'"></div>'+
+    '<div class="field"><label>'+t('sponsor')+'</label><select id="auSponsor">'+sponsorOptions(r?r.sponsor:'')+'</select></div>'+
+    '<div class="field"><label>'+t('resNo')+'</label><input id="auRes" value="'+esc(r?r.resNo:'')+'"></div>'+
+    '<div class="field"><label>'+t('expiry')+'</label><input type="date" id="auExpiry" value="'+(r?r.expiry:'')+'"></div>'+
+    '<div class="field"><label>'+t('phone')+'</label><input id="auPhone" value="'+esc(r?r.phone||'':'')+'"></div>'+
+    '</div>'+
+    '<div class="ocr-box" id="auOcrText">'+t('ocrHint')+'</div>'+
+    '</div><div class="modal-foot"><button class="btn btn-light" onclick="closeModal()">'+t('cancel')+'</button><button class="btn btn-primary" onclick="saveArchiveUpload()">'+t('saveImage')+'</button></div></div></div>';
+}
+function archiveSelectChanged(id){
+  state.archiveTargetId=id||null;
+  const r=state.records.find(x=>x.id===id);
+  if(!r)return;
+  $('auEmp').value=r.empId||'';$('auName').value=r.name||'';$('auRes').value=r.resNo||'';$('auExpiry').value=r.expiry||'';$('auPhone').value=r.phone||'';
+  const sp=$('auSponsor'); if([...sp.options].some(o=>o.value===r.sponsor))sp.value=r.sponsor;
+  if(r.image){$('auPrevImg').src=r.image;$('auPrev').classList.remove('hidden');}
+}
+function loadScriptOnce(src){
+  return new Promise((resolve,reject)=>{
+    if(document.querySelector('script[src="'+src+'"]'))return resolve();
+    const s=document.createElement('script');s.src=src;s.onload=resolve;s.onerror=()=>reject(new Error('script load failed'));document.head.appendChild(s);
+  });
+}
+function normalizeDigits(s){
+  return String(s||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+}
+function extractResidencyInfo(raw){
+  const text=normalizeDigits(raw);
+  const out={};
+  const res=text.match(/\b2\d{9}\b/); if(res)out.resNo=res[0];
+  const emp=text.match(/\b1\d{9}\b/); if(emp)out.empId=emp[0];
+  const phone=text.match(/\b05\d{8}\b/); if(phone)out.phone=phone[0];
+  let m=text.match(/\b(20\d{2})[\/.\-](\d{1,2})[\/.\-](\d{1,2})\b/);
+  if(m){out.expiry=m[1]+'-'+String(m[2]).padStart(2,'0')+'-'+String(m[3]).padStart(2,'0');}
+  else{
+    m=text.match(/\b(\d{1,2})[\/.\-](\d{1,2})[\/.\-](20\d{2})\b/);
+    if(m)out.expiry=m[3]+'-'+String(m[2]).padStart(2,'0')+'-'+String(m[1]).padStart(2,'0');
+  }
+  const nm=text.match(/(?:الاسم|اسم الموظف|Name)\s*[:\-]?\s*([^\n]{3,60})/i);
+  if(nm)out.name=nm[1].replace(/[|:]/g,'').trim();
+  if(/أركان العلا/.test(text))out.sponsor='أركان العلا';
+  else if(/جودة/.test(text))out.sponsor='جودة';
+  return out;
+}
+async function handleArchiveFile(e){
+  const f=e.target.files[0];if(!f)return;
+  const status=$('auStatus');
+  status.innerHTML='<span class="spinner"></span> '+t('ocrWorking');
+  resizeImage(f,1200,.72,async data=>{
+    state.archiveImage=data;
+    $('auPrevImg').src=data;$('auPrev').classList.remove('hidden');
+    try{
+      await loadScriptOnce('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js');
+      const worker=await Tesseract.createWorker('ara+eng');
+      const ret=await worker.recognize(data);await worker.terminate();
+      const raw=ret.data.text||'';
+      $('auOcrText').textContent=raw||t('ocrEmpty');
+      const info=extractResidencyInfo(raw);
+      if(info.resNo)$('auRes').value=info.resNo;
+      if(info.empId)$('auEmp').value=info.empId;
+      if(info.name)$('auName').value=info.name;
+      if(info.expiry)$('auExpiry').value=info.expiry;
+      if(info.phone)$('auPhone').value=info.phone;
+      if(info.sponsor){const sp=$('auSponsor');if([...sp.options].some(o=>o.value===info.sponsor))sp.value=info.sponsor;}
+      status.innerHTML='✓ '+t('ocrDone');
+    }catch(err){
+      status.innerHTML='⚠ '+t('ocrFailed');
+      $('auOcrText').textContent=t('ocrManual');
+      console.warn(err);
+    }
+  });
+}
+function saveArchiveUpload(){
+  const emp=$('auEmp').value.trim(),name=$('auName').value.trim(),sponsor=$('auSponsor').value,resNo=$('auRes').value.trim(),expiry=$('auExpiry').value,phone=$('auPhone').value.trim();
+  if(!emp||!name||!resNo||!expiry){toast(t('required'));return;}
+  if(!state.archiveImage&&!state.archiveTargetId){toast(t('uploadFirst'));return;}
+  if(state.archiveTargetId){
+    const idx=state.records.findIndex(x=>x.id===state.archiveTargetId);if(idx<0)return;
+    const old=state.records[idx];
+    const newImage=state.archiveImage||old.image;
+    const history=Array.isArray(old.imageHistory)?[...old.imageHistory]:[];
+    if(state.archiveImage&&old.image&&old.image!==state.archiveImage){
+      history.push({image:old.image,expiry:old.expiry,resNo:old.resNo,replacedAt:Date.now()});
+    }
+    state.records[idx]={...old,empId:emp,name,sponsor,resNo,expiry,phone,image:newImage,imageHistory:history,updatedAt:Date.now()};
+    toast(state.archiveRenew?t('renewedMsg'):t('imageSaved'));
+  }else{
+    state.records.push({id:uid(),empId:emp,name,sponsor,resNo,expiry,phone,image:state.archiveImage||'',imageHistory:[],createdAt:Date.now(),updatedAt:Date.now()});
+    toast(t('imageAdded'));
+  }
+  save(LS.records,state.records);closeModal();renderAll();showTab('archive');
+}
+
+/* ============ Reports ============ */
+function reportList(){
+  const f=$('reportFilter').value;
+  return state.records.filter(r=>{
+    const d=daysLeft(r.expiry);
+    if(f==='90')return d>0&&d<90;
+    if(f==='60')return d>0&&d<60;
+    if(f==='expired')return d<=0;
+    return true;
+  }).sort((a,b)=>daysLeft(a.expiry)-daysLeft(b.expiry));
+}
+function renderReport(){
+  const rs=state.records;
+  $('repTotal').textContent=rs.length;
+  $('rep90').textContent=rs.filter(r=>{const d=daysLeft(r.expiry);return d>0&&d<90}).length;
+  $('rep60').textContent=rs.filter(r=>{const d=daysLeft(r.expiry);return d>0&&d<60}).length;
+  $('repExp').textContent=rs.filter(r=>daysLeft(r.expiry)<=0).length;
+  const list=reportList(); const tb=$('reportBody'); tb.innerHTML='';
+  list.forEach((r,i)=>{
+    const d=daysLeft(r.expiry);
+    tb.innerHTML+='<tr class="row-'+statusOf(r.expiry)+'"><td>'+(i+1)+'</td><td>'+esc(r.empId)+'</td><td>'+esc(r.name)+'</td><td>'+esc(r.sponsor)+'</td><td>'+esc(r.resNo)+'</td><td>'+fmtDate(r.expiry)+'</td><td>'+(d<=0?t('expiredShort'):d+' '+t('days'))+'</td><td><span class="pill '+statusOf(r.expiry)+'">'+statusLabel(r.expiry)+'</span></td></tr>';
+  });
+  if(!list.length)tb.innerHTML='<tr><td colspan="8" style="text-align:center;padding:30px;color:#8295a3">'+t('noRecordsReport')+'</td></tr>';
+  $('repDate').textContent=new Date().toLocaleDateString(state.settings.lang==='ar'?'ar-SA':'en-GB',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+}
+function printReport(){
+  const logo=state.settings.logo?'<img src="'+state.settings.logo+'" style="max-height:60px;max-width:150px">':'';
+  const org=state.settings.orgName||t('appName');
+  const content=$('reportArea').innerHTML;
+  const w=window.open('','_blank');
+  w.document.write('<!DOCTYPE html><html lang="'+state.settings.lang+'" dir="'+(state.settings.lang==='ar'?'rtl':'ltr')+'"><head><meta charset="UTF-8"><title>'+t('reportHeading')+'</title><style>body{font-family:Tahoma,Arial,sans-serif;padding:30px;color:#172b3a}h2{color:#0b3b5a}table{width:100%;border-collapse:collapse;margin-top:15px}th,td{border:1px solid #dce4ea;padding:8px;font-size:12px;text-align:start}th{background:#f1f5f9}.pill{padding:3px 7px;border-radius:99px;font-size:10px}.red{background:#fee2e2;color:#991b1b}.orange{background:#ffedd5;color:#9a3412}.gray{background:#e5e7eb;color:#374151}.green{background:#dcfce7;color:#166534}.stats{display:flex;gap:15px;margin:20px 0}.stat-card{border:1px solid #dce4ea;border-radius:8px;padding:12px 18px;flex:1}.stat-card b{font-size:22px;display:block}.stat-card span{font-size:11px;color:#65798a}.muted{color:#65798a;font-size:11px}@media print{button{display:none}}</style></head><body>'+
+    '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #0f766e;padding-bottom:15px"><div><h2>'+org+'</h2><p class="muted">'+t('reportHeading')+'</p></div>'+logo+'</div>'+
+    content+'</body></html>');
+  w.document.close(); setTimeout(()=>{w.focus();w.print();},400);
+}
+
+/* ============ WhatsApp Notifications ============ */
+function notifLog(){return load(LS.notif,{});}
+function maxAlertDays(){
+  const arr=(state.settings.waDays||'90,60,30').split(',').map(x=>parseInt(x.trim(),10)).filter(x=>!isNaN(x));
+  return arr.length?Math.max(...arr):90;
+}
+function sentKey(r){return r.id+'|'+new Date().toISOString().slice(0,10);}
+function isSentToday(r){return !!notifLog()[sentKey(r)];}
+function markNotif(r){
+  const log=notifLog(); log[sentKey(r)]={at:Date.now(),phone:r.phone||''};
+  save(LS.notif,log); refreshWaBadge();
+}
+function dueRecords(){
+  const max=maxAlertDays();
+  return state.records.filter(r=>daysLeft(r.expiry)<=max).sort((a,b)=>daysLeft(a.expiry)-daysLeft(b.expiry));
+}
+function waNumber(phone){
+  let d=String(phone||'').replace(/\D/g,'');
+  const cc=String(state.settings.waCountry||'966').replace(/\D/g,'');
+  if(d.startsWith('00'))d=d.slice(2);
+  if(d.startsWith('0'))d=cc+d.slice(1);
+  if(!d.startsWith(cc)&&d.length<=10)d=cc+d;
+  return d;
+}
+function waMessage(r){
+  const d=daysLeft(r.expiry);
+  const tpl=state.settings.waTemplate||'مرحباً {name}، صلاحية الإقامة رقم {resno} تنتهي بتاريخ {date}، ويتبقى {days} يوماً.';
+  return tpl.replaceAll('{name}',r.name||'').replaceAll('{days}',d<=0?'0':String(d)).replaceAll('{date}',fmtDate(r.expiry)).replaceAll('{resno}',r.resNo||'').replaceAll('{sponsor}',r.sponsor||'').replaceAll('{org}',state.settings.orgName||'');
+}
+function waLink(r){return 'https://wa.me/'+waNumber(r.phone)+'?text='+encodeURIComponent(waMessage(r));}
+function sendWaRecord(id){
+  const r=state.records.find(x=>x.id===id); if(!r)return;
+  if(!r.phone){toast(t('noWaPhone'));openRecordModal(id);return;}
+  window.open(waLink(r),'_blank');
+  markNotif(r); renderNotifications(); toast(t('waOpened'));
+}
+function renderNotifications(){
+  const wrap=$('notifList'); if(!wrap)return;
+  const list=dueRecords();
+  $('notifEmpty').classList.toggle('hidden',list.length>0);
+  wrap.innerHTML='';
+  list.forEach(r=>{
+    const d=daysLeft(r.expiry), st=statusOf(r.expiry);
+    const sent=isSentToday(r);
+    const card=document.createElement('div');
+    card.className='notif-card due-'+st;
+    card.innerHTML='<div class="notif-avatar">'+esc((r.name||'?').slice(0,1))+'</div>'+
+      '<div class="notif-main"><b>'+esc(r.name)+'</b><span>'+esc(r.empId)+' • '+esc(r.resNo)+' • '+esc(r.sponsor)+'</span>'+
+      '<span>'+(r.phone?esc(r.phone):'<span style="color:#b91c1c">'+t('noPhone')+'</span>')+'</span></div>'+
+      '<div style="text-align:center;min-width:110px"><span class="pill '+st+'">'+(d<=0?t('expiredShort'):d+' '+t('days'))+'</span><div class="small muted" style="margin-top:4px">'+fmtDate(r.expiry)+'</div></div>'+
+      '<div class="notif-actions">'+
+      (r.phone?'<button class="btn btn-primary btn-sm" onclick="sendWaRecord(\''+r.id+'\')">✆ '+t('sendWa')+'</button>':'<button class="btn btn-outline btn-sm" onclick="openRecordModal(\''+r.id+'\')">+ '+t('phone')+'</button>')+
+      '<button class="btn btn-light btn-sm" onclick="openRecordModal(\''+r.id+'\')">✎</button>'+
+      (sent?'<span class="tag" style="align-self:center">✓</span>':'')+
+      '</div>';
+    wrap.appendChild(card);
+  });
+  refreshWaBadge();
+}
+function refreshWaBadge(){
+  const b=$('waBadge'); if(!b)return;
+  const n=dueRecords().filter(r=>!isSentToday(r)).length;
+  b.textContent=n; b.classList.toggle('hidden',n===0||!state.settings.waEnabled);
+}
+async function cloudSend(r){
+  const s=state.settings;
+  if(!s.waPhoneId||!s.waToken||!r.phone)throw new Error('missing');
+  const to=waNumber(r.phone);
+  const d=daysLeft(r.expiry);
+  let body;
+  if(s.waTemplateName){
+    body={messaging_product:'whatsapp',to,type:'template',template:{name:s.waTemplateName,language:{code:s.waLang||'ar'},components:[{type:'body',parameters:[
+      {type:'text',text:r.name||''},{type:'text',text:String(Math.max(0,d))},{type:'text',text:fmtDate(r.expiry)},{type:'text',text:r.resNo||''},{type:'text',text:r.sponsor||''}
+    ]}]}};
+  }else{
+    body={messaging_product:'whatsapp',to,type:'text',text:{body:waMessage(r)}};
+  }
+  const res=await fetch('https://graph.facebook.com/v20.0/'+s.waPhoneId+'/messages',{method:'POST',headers:{'Authorization':'Bearer '+s.waToken,'Content-Type':'application/json'},body:JSON.stringify(body)});
+  if(!res.ok){const e=await res.text();throw new Error(e||'send failed');}
+  return res.json();
+}
+async function sendAllWa(){
+  const list=dueRecords().filter(r=>r.phone&&!isSentToday(r));
+  if(!list.length){toast(t('noNotifs'));return;}
+  if(state.settings.waCloudEnabled&&state.settings.waPhoneId&&state.settings.waToken){
+    let ok=0;
+    for(const r of list){try{await cloudSend(r);markNotif(r);ok++;}catch(e){console.warn(e);}}
+    renderNotifications();
+    toast(ok?t('waSentAuto'):t('waCloudErr'));
+    return;
+  }
+  if(!confirm(t('sendDue')+' ('+list.length+')؟'))return;
+  list.forEach((r,i)=>setTimeout(()=>{window.open(waLink(r),'_blank');markNotif(r);renderNotifications();},i*350));
+  toast(t('waOpened'));
+}
+async function autoWhatsAppCheck(){
+  if(!state.settings.waEnabled)return;
+  refreshWaBadge(); renderNotifications();
+  const list=dueRecords().filter(r=>r.phone&&!isSentToday(r));
+  if(!list.length)return;
+  if(state.settings.waAuto&&state.settings.waCloudEnabled&&state.settings.waPhoneId&&state.settings.waToken){
+    for(const r of list){try{await cloudSend(r);markNotif(r);}catch(e){console.warn(e);}}
+    toast(t('waSentAuto')); return;
+  }
+  toast(t('notifTab')+': '+list.length);
+}
+
+/* ============ CSV ============ */
+function exportCSV(){
+  const list = $('tab-reports').classList.contains('hidden') ? getFiltered() : reportList();
+  const rows=[['#',t('empId'),t('name'),t('sponsor'),t('resNo'),t('expiry'),t('daysLeft'),t('status')]];
+  list.forEach((r,i)=>rows.push([i+1,r.empId,r.name,r.sponsor,r.resNo,r.expiry,daysLeft(r.expiry),statusLabel(r.expiry)]));
+  const csv='\uFEFF'+rows.map(row=>row.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\r\n');
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='residency-report-'+new Date().toISOString().slice(0,10)+'.csv';a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+
+/* ============ Settings ============ */
+function loadSettingsForm(){
+  $('setOrgName').value=state.settings.orgName||'';
+  $('setSponsors').value=(state.settings.sponsors||[]).join('\n');
+  $('setLang').value=state.settings.lang||'ar';
+  $('waEnabled').checked=!!state.settings.waEnabled;
+  $('waAuto').checked=!!state.settings.waAuto;
+  $('waCountry').value=state.settings.waCountry||'966';
+  $('waDays').value=state.settings.waDays||'90,60,30';
+  $('waTemplate').value=state.settings.waTemplate||'';
+  $('waCloudEnabled').checked=!!state.settings.waCloudEnabled;
+  $('waPhoneId').value=state.settings.waPhoneId||'';
+  $('waToken').value=state.settings.waToken||'';
+  $('waTemplateName').value=state.settings.waTemplateName||'';
+  $('waLang').value=state.settings.waLang||'ar';
+  applyLogo();
+}
+function saveWhatsApp(){
+  state.settings.waEnabled=$('waEnabled').checked;
+  state.settings.waAuto=$('waAuto').checked;
+  state.settings.waCountry=$('waCountry').value.trim()||'966';
+  state.settings.waDays=$('waDays').value.trim()||'90,60,30';
+  state.settings.waTemplate=$('waTemplate').value;
+  state.settings.waCloudEnabled=$('waCloudEnabled').checked;
+  state.settings.waPhoneId=$('waPhoneId').value.trim();
+  state.settings.waToken=$('waToken').value.trim();
+  state.settings.waTemplateName=$('waTemplateName').value.trim();
+  state.settings.waLang=$('waLang').value.trim()||'ar';
+  save(LS.settings,state.settings); renderAll(); toast(t('waSaved'));
+}
+function saveGeneral(){
+  state.settings.orgName=$('setOrgName').value.trim();
+  state.settings.sponsors=$('setSponsors').value.split('\n').map(s=>s.trim()).filter(Boolean);
+  if(!state.settings.sponsors.length)state.settings.sponsors=['جودة','أركان العلا'];
+  state.settings.lang=$('setLang').value;
+  save(LS.settings,state.settings); applyLang(); renderAll(); toast(t('saved'));
+}
+function changeLang(lang){
+  state.settings.lang=lang; save(LS.settings,state.settings); applyLang(); renderAll(); loadSettingsForm();
+}
+function toggleLang(){changeLang(state.settings.lang==='ar'?'en':'ar');}
+function handleLogo(e){
+  const f=e.target.files[0];if(!f)return;
+  resizeImage(f,420,.88,data=>{state.settings.logo=data;save(LS.settings,state.settings);applyLogo();toast(t('saved'));});
+}
+function removeLogo(){state.settings.logo='';save(LS.settings,state.settings);applyLogo();}
+function resizeImage(file,max,q,cb){
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    const img=new Image();
+    img.onload=()=>{
+      let w=img.width,h=img.height;
+      if(w>max||h>max){const r=Math.min(max/w,max/h);w=Math.round(w*r);h=Math.round(h*r);}
+      const c=document.createElement('canvas');c.width=w;c.height=h;
+      c.getContext('2d').drawImage(img,0,0,w,h);
+      cb(c.toDataURL('image/jpeg',q));
+    };
+    img.src=ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+/* Users */
+function openAddUserModal(){
+  if(!state.currentUser||state.currentUser.role!=='admin'){toast(t('adminOnly'));return;}
+  $('modalRoot').innerHTML='<div class="modal-overlay" onclick="if(event.target===this)closeModal()"><div class="modal"><div class="modal-head"><h3>'+t('newUser')+'</h3><button class="icon-btn" onclick="closeModal()">✕</button></div><div class="modal-body"><form id="addUserForm" onsubmit="return createUserByAdmin(event)"><div class="field"><label>'+t('fullName')+' *</label><input id="nuName" required></div><div class="field"><label>'+t('username')+' *</label><input id="nuUser" required autocomplete="off"></div><div class="field"><label>'+t('password')+' *</label><input id="nuPass" type="password" minlength="6" required></div><div class="success">'+t('approvalAuto')+'</div></form></div><div class="modal-foot"><button class="btn btn-light" onclick="closeModal()">'+t('cancel')+'</button><button class="btn btn-primary" onclick="document.getElementById(\'addUserForm\').requestSubmit()">'+t('createUserBtn')+'</button></div></div></div>';
+}
+function createUserByAdmin(e){
+  e.preventDefault();
+  if(!state.currentUser||state.currentUser.role!=='admin')return false;
+  const name=$('nuName').value.trim(),u=$('nuUser').value.trim(),p=$('nuPass').value;
+  if(!name||!u||p.length<6){toast(t('required'));return false;}
+  if(state.users.some(x=>x.username.toLowerCase()===u.toLowerCase())){toast(t('existsUser'));return false;}
+  state.users.push({id:uid(),name,username:u,pass:hashPass(p),role:'user',status:'approved',createdAt:Date.now(),approvedBy:state.currentUser.id});
+  save(LS.users,state.users);closeModal();renderUsers();refreshPendingBadge();toast(t('userCreated'));return false;
+}
+function renderUsers(){
+  const pend=state.users.filter(u=>u.status==='pending');
+  const appr=state.users.filter(u=>u.status==='approved');
+  $('pendingBlock').style.display=pend.length?'block':'none';
+  $('pendingList').innerHTML=pend.length?pend.map(u=>'<div class="user-item"><div class="user-avatar">'+esc(u.name.slice(0,1))+'</div><div class="info"><b>'+esc(u.name)+'</b><small>@'+esc(u.username)+'</small></div><button class="btn btn-primary btn-sm" onclick="approveUser(\''+u.id+'\')">'+t('approve')+'</button><button class="btn btn-light btn-sm" onclick="rejectUser(\''+u.id+'\')">'+t('reject')+'</button></div>').join(''):'';
+  $('usersList').innerHTML=appr.map(u=>'<div class="user-item"><div class="user-avatar" style="'+(u.role==='admin'?'background:#b45309':'')+'">'+esc(u.name.slice(0,1))+'</div><div class="info"><b>'+esc(u.name)+'</b><small>@'+esc(u.username)+'</small></div><span class="role-tag '+(u.role==='admin'?'admin':'')+'">'+(u.role==='admin'?t('admin'):t('userRole'))+'</span>'+(u.id!==state.currentUser.id?'<button class="mini del" onclick="deleteUser(\''+u.id+'\')">🗑</button>':'')+'</div>').join('');
+}
+function refreshPendingBadge(){
+  const n=state.users.filter(u=>u.status==='pending').length;
+  const b=$('pendingBadge'); if(!b)return;
+  const isAdmin=state.currentUser&&state.currentUser.role==='admin';
+  b.textContent=n; b.classList.toggle('hidden',!isAdmin||n===0);
+}
+function approveUser(id){
+  const u=state.users.find(x=>x.id===id);if(!u)return;
+  u.status='approved';u.approvedBy=state.currentUser.id;save(LS.users,state.users);
+  renderUsers();refreshPendingBadge();toast(t('approvedMsg'));
+}
+function rejectUser(id){
+  state.users=state.users.filter(x=>x.id!==id);save(LS.users,state.users);renderUsers();refreshPendingBadge();toast(t('rejectedMsg'));
+}
+function deleteUser(id){
+  if(!confirm(t('deleteUserConfirm')))return;
+  state.users=state.users.filter(x=>x.id!==id);save(LS.users,state.users);renderUsers();
+}
+function changePassword(){
+  const cur=$('curPass').value, np=$('newPass').value;
+  if(state.currentUser.pass!==hashPass(cur)){toast(t('wrongPass'));return;}
+  if(np.length<6){toast(t('required'));return;}
+  state.currentUser.pass=hashPass(np);
+  const u=state.users.find(x=>x.id===state.currentUser.id);if(u)u.pass=state.currentUser.pass;
+  save(LS.users,state.users);$('curPass').value='';$('newPass').value='';toast(t('passChanged'));
+}
+
+/* Records & archive JSON / Excel */
+function downloadBlob(blob,name){
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1200);
+}
+function exportRecordsJSON(){
+  const data={app:'residency-tracker',format:'records+archive',version:2,exportedAt:new Date().toISOString(),records:state.records};
+  downloadBlob(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),'residency-records-'+new Date().toISOString().slice(0,10)+'.json');
+  toast(t('jsonExported'));
+}
+function importRecordsJSON(e){
+  const f=e.target.files[0];if(!f)return;
+  const rd=new FileReader();
+  rd.onload=()=>{
+    try{
+      const d=JSON.parse(rd.result);const arr=Array.isArray(d)?d:(Array.isArray(d.records)?d.records:null);
+      if(!arr)throw new Error('no records');
+      if(!confirm(t('replaceRecordsConfirm'))){e.target.value='';return;}
+      state.records=arr.map(r=>{
+        const hist=Array.isArray(r.imageHistory)?r.imageHistory.filter(h=>h&&h.image):[];
+        return {id:uid(),empId:String(r.empId||r.emp_id||''),name:String(r.name||''),sponsor:String(r.sponsor||''),resNo:String(r.resNo||r.res_no||''),phone:String(r.phone||''),expiry:String(r.expiry||'').slice(0,10),image:String(r.image||''),imageHistory:hist,createdAt:r.createdAt||Date.now(),updatedAt:Date.now()};
+      }).filter(r=>r.name&&r.expiry);
+      save(LS.records,state.records);renderAll();toast(t('jsonImported')+' ('+state.records.length+')');
+    }catch(err){toast(t('invalidJson'))}
+    e.target.value='';
+  };
+  rd.readAsText(f);
+}
+function exportExcel(){
+  if(!window.XLSX){toast(t('excelLibMissing'));return;}
+  const rows=state.records.map((r,i)=>({
+    '#':i+1,[t('empId')]:r.empId,[t('name')]:r.name,[t('sponsor')]:r.sponsor,[t('resNo')]:r.resNo,[t('phone')]:r.phone||'',[t('expiry')]:r.expiry,[t('daysLeft')]:daysLeft(r.expiry),[t('status')]:statusLabel(r.expiry),
+    [t('hasImage')]:r.image?'نعم':'لا',[t('archivedCount')]:(r.imageHistory||[]).length
+  }));
+  const wb=XLSX.utils.book_new();
+  const ws=XLSX.utils.json_to_sheet(rows);ws['!cols']=[{wch:5},{wch:14},{wch:24},{wch:16},{wch:16},{wch:14},{wch:13},{wch:10},{wch:14},{wch:10},{wch:13}];
+  XLSX.utils.book_append_sheet(wb,ws,t('recordsSheet'));
+  const archive=[];
+  state.records.forEach(r=>{
+    if(r.image)archive.push({[t('name')]:r.name,[t('resNo')]:r.resNo,[t('expiry')]:r.expiry,[t('imageType')]:t('currentImage'),[t('archivedAt')]:'',[t('phone')]:r.phone||''});
+    (r.imageHistory||[]).forEach(h=>archive.push({[t('name')]:r.name,[t('resNo')]:h.resNo||r.resNo,[t('expiry')]:h.expiry||'',[t('imageType')]:t('oldImage'),[t('archivedAt')]:h.replacedAt?new Date(h.replacedAt).toLocaleDateString():'',[t('phone')]:r.phone||''}));
+  });
+  const ws2=XLSX.utils.json_to_sheet(archive.length?archive:[{[t('name')]:''}]);
+  XLSX.utils.book_append_sheet(wb,ws2,t('archiveSheet'));
+  XLSX.writeFile(wb,'residency-records-'+new Date().toISOString().slice(0,10)+'.xlsx');
+  toast(t('excelExported'));
+}
+function excelDate(v){
+  if(typeof v==='number'&&v>20000){const d=new Date(Date.UTC(1899,11,30)+v*86400000);return d.toISOString().slice(0,10);}
+  return String(v||'').slice(0,10);
+}
+function importExcel(e){
+  const f=e.target.files[0];if(!f)return;
+  if(!window.XLSX){toast(t('excelLibMissing'));return;}
+  const rd=new FileReader();
+  rd.onload=()=>{
+    try{
+      const wb=XLSX.read(rd.result,{type:'array'});
+      const ws=wb.Sheets[t('recordsSheet')]||wb.Sheets[wb.SheetNames[0]];
+      const rows=XLSX.utils.sheet_to_json(ws,{defval:''});
+      if(!rows.length)throw new Error('empty');
+      if(!confirm(t('replaceRecordsConfirm'))){e.target.value='';return;}
+      const get=(r,keys)=>keys.map(k=>r[k]).find(v=>v!==''&&v!==undefined&&v!==null)||'';
+      state.records=rows.map(r=>({
+        id:uid(),empId:String(get(r,['الرقم الوظيفي','emp_id','Employee ID'])),name:String(get(r,['اسم الموظف','name','Employee Name'])),sponsor:String(get(r,['اسم الكفيل','sponsor','Sponsor'])),resNo:String(get(r,['رقم الإقامة','res_no','Residency No.'])),phone:String(get(r,['رقم الجوال (واتساب)','phone','Mobile'])),expiry:excelDate(get(r,['تاريخ الانتهاء','expiry','Expiry Date'])),image:'',imageHistory:[],createdAt:Date.now(),updatedAt:Date.now()
+      })).filter(r=>r.name&&r.expiry);
+      save(LS.records,state.records);renderAll();toast(t('excelImported')+' ('+state.records.length+')');
+    }catch(err){toast(t('invalidExcel'))}
+    e.target.value='';
+  };
+  rd.readAsArrayBuffer(f);
+}
+
+/* Backup */
+function backupData(){
+  const data={version:1,exportedAt:new Date().toISOString(),users:state.users,records:state.records,settings:state.settings};
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='residency-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast(t('backupDone'));
+}
+function restoreData(e){
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{
+    try{
+      const d=JSON.parse(r.result);
+      if(!d.records||!d.users)throw new Error('bad');
+      if(!confirm(t('restoreDone')+'؟'))return;
+      state.users=d.users;state.records=d.records;state.settings=d.settings||state.settings;
+      save(LS.users,state.users);save(LS.records,state.records);save(LS.settings,state.settings);
+      state.currentUser=state.users.find(u=>u.id===state.currentUser.id)||state.currentUser;
+      applyLang();renderAll();loadSettingsForm();toast(t('restoreDone'));
+    }catch(err){toast('Invalid backup file');}
+  };
+  r.readAsText(f);
+}
+
+/* ============ Init ============ */
+(function init(){
+  if(!state.users.length){
+    state.authMode='signup';
+    $('loginForm').classList.add('hidden');
+    $('signupForm').classList.remove('hidden');
+  }
+  applyLang();
+  const sid=sessionStorage.getItem(LS.session);
+  if(sid){
+    const u=state.users.find(x=>x.id===sid&&x.status==='approved');
+    if(u){state.currentUser=u;enterApp();return;}
+  }
+  $('authView').classList.remove('hidden');
+  $('appView').classList.add('hidden');
+})();
+</script>
+</body>
+</html>
